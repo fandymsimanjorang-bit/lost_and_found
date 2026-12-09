@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Menu, Plus, X, LayoutDashboard } from 'lucide-react'
+import { Menu, Moon, Plus, Sun, X, LayoutDashboard } from 'lucide-react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import Logo from './Logo'
@@ -15,6 +15,17 @@ const LINKS = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+  }
+
   const { isAdmin } = useApp()
   const location = useLocation()
 
@@ -64,6 +75,15 @@ export default function Navbar() {
         </nav>
 
         <div className="navbar__actions">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
+            title={theme === 'dark' ? 'Mode terang' : 'Mode gelap'}
+          >
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
           <NotificationBell />
           {isAdmin && (
             <Link to="/admin" className="icon-btn navbar__admin" title="Dashboard Admin" aria-label="Dashboard Admin">

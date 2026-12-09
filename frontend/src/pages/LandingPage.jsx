@@ -332,6 +332,44 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="section section--soft">
+  <div className="container">
+    <div className="section-head section-head--center">
+      <div>
+        <span className="eyebrow">Tips laporan</span>
+        <h2>Tips agar barang cepat ditemukan</h2>
+        <p>Laporan yang jelas membantu admin dan penemu mengenali barangmu.</p>
+      </div>
+    </div>
+    <div className="steps-grid">
+      <article className="step-card">
+        <span className="step-card__number">01</span>
+        <span className="step-card__icon">
+          <Search size={24} />
+        </span>
+        <h3>Tulis ciri khusus</h3>
+        <p>Sebutkan warna, merek, goresan, atau tanda lain yang membedakan barangmu.</p>
+      </article>
+      <article className="step-card">
+        <span className="step-card__number">02</span>
+        <span className="step-card__icon">
+          <MapPin size={24} />
+        </span>
+        <h3>Sebut lokasi terakhir</h3>
+        <p>Tulis tempat dan waktu terakhir barang terlihat, misalnya di perpustakaan atau kantin.</p>
+      </article>
+      <article className="step-card">
+        <span className="step-card__number">03</span>
+        <span className="step-card__icon">
+          <CheckCircle2 size={24} />
+        </span>
+        <h3>Pakai foto yang jelas</h3>
+        <p>Foto yang terang dan tidak buram membuat barang lebih mudah dikenali.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
       <section className="section section--tight">
         <div className="container">
           <div className="cta-band">
