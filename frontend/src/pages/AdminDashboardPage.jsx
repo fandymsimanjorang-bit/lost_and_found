@@ -191,14 +191,16 @@ export default function AdminDashboardPage() {
     },
     return: {
       title: 'Tandai barang dikembalikan?',
-      subtitle: 'Status laporan akan berubah menjadi Barang Dikembalikan dan dianggap selesai.',
+      subtitle:
+        'Laporan tetap disimpan sebagai arsip dengan status Barang Dikembalikan dan tidak dihapus otomatis. Hapus manual hanya jika laporan tidak valid.',
       icon: BadgeCheck,
       tone: 'success',
       cta: 'Ya, Tandai Selesai',
     },
     delete: {
       title: 'Hapus laporan secara permanen?',
-      subtitle: 'Tindakan ini tidak dapat dibatalkan. Seluruh data laporan akan hilang.',
+      subtitle:
+        'Gunakan hanya untuk laporan spam, duplikat, atau tidak valid. Laporan yang sudah selesai sebaiknya diarsipkan, bukan dihapus.',
       icon: Trash2,
       tone: 'danger',
       cta: 'Hapus Permanen',
@@ -425,7 +427,7 @@ export default function AdminDashboardPage() {
                                     <XCircle size={16} />
                                   </button>
                                 )}
-                                {report.status === STATUS.CLAIMING && (
+                                {(report.status === STATUS.CLAIMING || report.status === STATUS.VERIFIED) && (
                                   <button
                                     type="button"
                                     className="icon-btn icon-btn--sm icon-btn--success"
@@ -478,6 +480,11 @@ export default function AdminDashboardPage() {
                             {report.status === STATUS.PENDING && (
                               <button type="button" className="btn btn--primary btn--sm" onClick={() => openConfirm('verify', report)}>
                                 Verifikasi
+                              </button>
+                            )}
+                            {(report.status === STATUS.CLAIMING || report.status === STATUS.VERIFIED) && (
+                              <button type="button" className="btn btn--primary btn--sm" onClick={() => openConfirm('return', report)}>
+                                Sudah kembali
                               </button>
                             )}
                           </div>
@@ -598,7 +605,7 @@ export default function AdminDashboardPage() {
                   <ShieldCheck size={17} /> Verifikasi laporan
                 </button>
               )}
-              {detail.status === STATUS.CLAIMING && (
+              {(detail.status === STATUS.CLAIMING || detail.status === STATUS.VERIFIED) && (
                 <button
                   type="button"
                   className="btn btn--primary"

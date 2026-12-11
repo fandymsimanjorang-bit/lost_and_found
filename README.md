@@ -55,7 +55,9 @@ Halaman publik dibungkus `Layout` (navbar + footer + toast). Halaman admin memak
 - **Login demo** dengan proteksi route (`ProtectedRoute`); sesi disimpan di `localStorage`.
 - **Statistik**: total laporan, menunggu verifikasi, dalam proses klaim, barang dikembalikan.
 - **Tabel laporan** dengan pencarian, filter tipe, dan tab status (Semua, Menunggu Verifikasi, Terverifikasi, Dalam Proses Klaim, Barang Dikembalikan, Ditolak).
-- **Aksi**: lihat detail, verifikasi, tolak (dengan alasan), hapus, tandai barang dikembalikan.
+- **Aksi**: lihat detail, verifikasi, tolak (dengan alasan), hapus, tandai barang dikembalikan (dari status Terverifikasi maupun Dalam Proses Klaim).
+- Saat barang ditandai dikembalikan, seluruh klaim pada laporan otomatis berstatus **Disetujui**.
+- **Laporan selesai tidak dihapus otomatis.** Laporan tetap tersimpan sebagai arsip dengan status *Barang Dikembalikan* (bukti riwayat + statistik). Hapus manual hanya untuk laporan spam/duplikat/tidak valid.
 - **Modal detail** berisi data pelapor, kontak (khusus admin, untuk verifikasi), dan daftar klaim yang masuk.
 - **Chart distribusi kategori**, **antrean verifikasi**, dan **aktivitas terbaru**.
 - **Reset data demo** untuk mengembalikan data awal.
@@ -93,7 +95,7 @@ Laporan baru selalu masuk sebagai *Menunggu Verifikasi*. Laporan berstatus Menun
 3. **Verifikasi** → laporan tampil di publik dan notifikasi dibuat.
    **Tolak** → isi alasan; laporan tidak tampil di publik.
 4. Setelah klaim masuk, admin mencocokkan bukti, lalu menandai **Barang Dikembalikan**.
-5. Laporan bisa dihapus permanen dari data demo bila diperlukan.
+5. Laporan yang selesai tetap menjadi arsip dan tidak dihapus otomatis. Admin hanya menghapus manual jika laporan terbukti spam, duplikat, atau tidak valid.
 
 ---
 

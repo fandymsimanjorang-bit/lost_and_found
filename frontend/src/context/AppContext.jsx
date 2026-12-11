@@ -175,6 +175,10 @@ export function AppProvider({ children }) {
           status === STATUS.VERIFIED ? new Date().toISOString() : target.verifiedAt,
         returnedAt:
           status === STATUS.RETURNED ? new Date().toISOString() : target.returnedAt,
+        claims:
+          status === STATUS.RETURNED && target.claims?.length
+            ? target.claims.map((claim) => ({ ...claim, status: 'DISETUJUI' }))
+            : target.claims,
       }
       setReports((current) =>
         current.map((report) => (report.id === id ? updated : report)),
