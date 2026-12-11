@@ -5,6 +5,8 @@ Platform pelaporan dan pengembalian barang hilang/ditemukan untuk civitas Univer
 **Status: Stage 1 — Frontend Mockup / Prototype.**
 Seluruh data masih berupa data dummy dan disimpan di `localStorage` browser. Belum ada backend, database, maupun autentikasi produksi. Tujuannya agar alur dan tampilan aplikasi bisa dipresentasikan lebih dulu sebelum masuk ke tahap API + PostgreSQL.
 
+> Pembagian tugas dan rencana tahap berikutnya ada di [`TASKS.md`](./TASKS.md).
+
 ---
 
 ## 1. Teknologi
