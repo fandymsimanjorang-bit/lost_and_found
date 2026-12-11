@@ -93,6 +93,28 @@ export function AppProvider({ children }) {
     [adminNotifications],
   )
 
+  // Sinkronisasi antar-tab: laporan yang dikirim di tab lain langsung muncul di dashboard admin.
+  useEffect(() => {
+    const syncFromStorage = (event) => {
+      if (!event.newValue) return
+      try {
+        if (event.key === ADMIN_KEY) {
+          setIsAdmin(event.newValue === '1')
+          return
+        }
+        const parsed = JSON.parse(event.newValue)
+        if (!Array.isArray(parsed)) return
+        if (event.key === REPORTS_KEY) setReports(parsed)
+        if (event.key === NOTIFICATIONS_KEY) setNotifications(parsed)
+        if (event.key === ADMIN_NOTIFICATIONS_KEY) setAdminNotifications(parsed)
+      } catch {
+        // Abaikan data storage yang tidak valid.
+      }
+    }
+    window.addEventListener('storage', syncFromStorage)
+    return () => window.removeEventListener('storage', syncFromStorage)
+  }, [])
+
   const removeToast = useCallback((id) => {
     setToasts((current) => current.filter((toast) => toast.id !== id))
   }, [])

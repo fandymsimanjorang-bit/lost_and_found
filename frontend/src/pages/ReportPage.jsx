@@ -134,12 +134,41 @@ export default function ReportPage() {
     }
     const reader = new FileReader()
     reader.onload = () => {
-      setForm((current) => ({
-        ...current,
-        photo: String(reader.result),
-        photoName: file.name,
-      }))
-      setErrors((current) => ({ ...current, photo: undefined }))
+      const dataUrl = String(reader.result)
+      const image = new Image()
+      image.onload = () => {
+        try {
+          const maxSide = 1000
+          let { width, height } = image
+          if (width > maxSide || height > maxSide) {
+            const scale = maxSide / Math.max(width, height)
+            width = Math.round(width * scale)
+            height = Math.round(height * scale)
+          }
+          const canvas = document.createElement('canvas')
+          canvas.width = width
+          canvas.height = height
+          const context = canvas.getContext('2d')
+          context.drawImage(image, 0, 0, width, height)
+          const compressed = canvas.toDataURL('image/jpeg', 0.78)
+          setForm((current) => ({
+            ...current,
+            photo: compressed,
+            photoName: file.name,
+          }))
+        } catch {
+          setForm((current) => ({
+            ...current,
+            photo: dataUrl,
+            photoName: file.name,
+          }))
+        }
+        setErrors((current) => ({ ...current, photo: undefined }))
+      }
+      image.onerror = () => {
+        setErrors((current) => ({ ...current, photo: 'Foto tidak dapat dibaca. Coba file lain.' }))
+      }
+      image.src = dataUrl
     }
     reader.readAsDataURL(file)
   }
