@@ -289,7 +289,7 @@ export default function AboutPage() {
                 <CheckCircle2 size={16} /> Autentikasi halaman admin
               </li>
               <li>
-                <CheckCircle2 size={16} /> Kontak pelapor disamarkan
+                <CheckCircle2 size={16} /> Kontak pelapor tidak ditampilkan publik
               </li>
             </ul>
           </div>

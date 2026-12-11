@@ -7,12 +7,9 @@ import {
   CheckCircle2,
   Clock3,
   Copy,
-  Eye,
   Hash,
   HandHeart,
-  Info,
   LockKeyhole,
-  Mail,
   MapPin,
   MessageCircle,
   Phone,
@@ -35,11 +32,10 @@ import {
   formatDateTime,
   initials,
   isPublicStatus,
-  maskPhone,
-  whatsappLink,
 } from '../utils/helpers'
 
 const EMPTY_CLAIM = { name: '', nim: '', phone: '', proof: '' }
+const EMPTY_FINDER = { name: '', nim: '', phone: '', note: '' }
 
 function validateClaim(form) {
   const errors = {}
@@ -52,17 +48,30 @@ function validateClaim(form) {
   return errors
 }
 
+function validateFinder(form) {
+  const errors = {}
+  if (form.name.trim().length < 3) errors.name = 'Nama lengkap minimal 3 karakter.'
+  if (!/^\d{8,15}$/.test(form.nim.trim())) errors.nim = 'NIM harus berupa 8–15 digit angka.'
+  if (!/^(\+?62|0)8\d{8,12}$/.test(form.phone.replace(/[\s-]/g, '')))
+    errors.phone = 'Masukkan nomor WhatsApp yang valid, contoh 081234567890.'
+  if (form.note.trim().length < 15)
+    errors.note = 'Jelaskan lokasi dan kondisi penemuan minimal 15 karakter.'
+  return errors
+}
+
 export default function ItemDetailPage() {
   const { id } = useParams()
-  const { reports, submitClaim, pushToast } = useApp()
+  const { reports, submitClaim, submitFinderInfo, pushToast } = useApp()
   const report = reports.find((item) => item.id === id)
 
-  const [contactOpen, setContactOpen] = useState(false)
   const [claimOpen, setClaimOpen] = useState(false)
-  const [contactRevealed, setContactRevealed] = useState(false)
   const [claimForm, setClaimForm] = useState(EMPTY_CLAIM)
   const [claimErrors, setClaimErrors] = useState({})
   const [claimDone, setClaimDone] = useState(false)
+  const [finderOpen, setFinderOpen] = useState(false)
+  const [finderForm, setFinderForm] = useState(EMPTY_FINDER)
+  const [finderErrors, setFinderErrors] = useState({})
+  const [finderDone, setFinderDone] = useState(false)
 
   const related = useMemo(() => {
     if (!report) return []
@@ -100,7 +109,8 @@ export default function ItemDetailPage() {
   const isClaiming = report.status === STATUS.CLAIMING
   const isVerified = report.status === STATUS.VERIFIED
   const canClaim = report.type === 'ditemukan' && isVerified
-  const canContact = isPublicStatus(report.status)
+  const canReportFound =
+    report.type === 'hilang' && isPublicStatus(report.status) && !isReturned
   const latestClaim = report.claims?.[report.claims.length - 1]
 
   const timeline = [
@@ -159,9 +169,25 @@ export default function ItemDetailPage() {
     setClaimDone(false)
   }
 
-  const revealContact = () => {
-    setContactRevealed(true)
-    pushToast('Kontak ditampilkan. Akses kontak tercatat untuk keamanan.', 'info')
+  const handleFinderChange = (event) => {
+    const { name, value } = event.target
+    setFinderForm((current) => ({ ...current, [name]: value }))
+    setFinderErrors((current) => ({ ...current, [name]: undefined }))
+  }
+
+  const handleFinderSubmit = (event) => {
+    event.preventDefault()
+    const errors = validateFinder(finderForm)
+    setFinderErrors(errors)
+    if (Object.keys(errors).length > 0) return
+    submitFinderInfo(report.id, { ...finderForm })
+    setFinderDone(true)
+    setFinderForm(EMPTY_FINDER)
+  }
+
+  const closeFinder = () => {
+    setFinderOpen(false)
+    setFinderDone(false)
   }
 
   const copyLink = async () => {
@@ -348,14 +374,9 @@ export default function ItemDetailPage() {
                     <BadgeCheck size={18} /> Barang Sudah Dikembalikan
                   </button>
                 )}
-                {canContact ? (
-                  <button type="button" className="btn btn--outline btn--block" onClick={() => setContactOpen(true)}>
-                    <MessageCircle size={18} />
-                    {report.type === 'hilang' ? 'Saya Menemukan Barang Ini' : 'Hubungi Pelapor'}
-                  </button>
-                ) : (
-                  <button type="button" className="btn btn--outline btn--block" disabled>
-                    <LockKeyhole size={18} /> Kontak belum tersedia
+                {canReportFound && (
+                  <button type="button" className="btn btn--outline btn--block" onClick={() => setFinderOpen(true)}>
+                    <MessageCircle size={18} /> Saya Menemukan Barang Ini
                   </button>
                 )}
                 <button type="button" className="btn btn--ghost btn--block" onClick={copyLink}>
@@ -364,8 +385,8 @@ export default function ItemDetailPage() {
               </div>
 
               <p className="detail-side-note">
-                <Info size={14} /> Kontak pelapor hanya dibuka setelah kamu menekan tombol
-                hubungi. Data akses tercatat.
+                <LockKeyhole size={14} /> Kontak pelapor tidak pernah ditampilkan ke publik.
+                Admin akan menghubungkan kedua pihak setelah data diverifikasi.
               </p>
             </div>
 
@@ -383,19 +404,8 @@ export default function ItemDetailPage() {
               </div>
               <div className="reporter-card__contact">
                 <span>
-                  <LockKeyhole size={14} /> {maskPhone(report.contact?.phone)}
+                  <LockKeyhole size={14} /> Kontak hanya dibagikan oleh admin
                 </span>
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={() => {
-                    setContactRevealed(false)
-                    setContactOpen(true)
-                  }}
-                  disabled={!canContact}
-                >
-                  <Eye size={14} /> Lihat kontak
-                </button>
               </div>
               <div className="reporter-card__badges">
                 <span className="chip chip--soft">
@@ -436,76 +446,122 @@ export default function ItemDetailPage() {
       </div>
 
       <Modal
-        open={contactOpen}
-        onClose={() => setContactOpen(false)}
-        title="Kontak pelapor"
-        subtitle="Informasi kontak dilindungi dan hanya untuk keperluan klaim."
-        icon={ShieldCheck}
-        tone="success"
+        open={finderOpen}
+        onClose={closeFinder}
+        title={finderDone ? 'Info penemuan terkirim' : 'Saya menemukan barang ini'}
+        subtitle={
+          finderDone
+            ? 'Admin akan memverifikasi dan menghubungkanmu dengan pemilik barang.'
+            : 'Kontakmu hanya dilihat admin. Kontak pelapor tidak akan dibagikan ke publik.'
+        }
+        icon={finderDone ? CheckCircle2 : MessageCircle}
+        tone={finderDone ? 'success' : 'default'}
         footer={
-          <button type="button" className="btn btn--outline" onClick={() => setContactOpen(false)}>
-            Tutup
-          </button>
+          finderDone ? (
+            <button type="button" className="btn btn--primary" onClick={closeFinder}>
+              Selesai
+            </button>
+          ) : (
+            <>
+              <button type="button" className="btn btn--outline" onClick={closeFinder}>
+                Batal
+              </button>
+              <button type="submit" form="finder-form" className="btn btn--primary">
+                <MessageCircle size={17} /> Kirim Info Penemuan
+              </button>
+            </>
+          )
         }
       >
-        <div className="contact-modal">
-          <div className="contact-modal__person">
-            <span className="avatar avatar--lg">{initials(report.reporter?.name)}</span>
-            <div>
-              <strong>{report.reporter?.name}</strong>
-              <span>
-                {report.reporter?.faculty} · {report.type === 'hilang' ? 'Pemilik barang' : 'Penemu barang'}
-              </span>
-            </div>
-          </div>
-
-          <div className="contact-modal__privacy">
-            <LockKeyhole size={17} />
+        {finderDone ? (
+          <div className="success-inline">
+            <span className="success-inline__icon">
+              <CheckCircle2 size={34} />
+            </span>
+            <h4>Terima kasih sudah membantu!</h4>
             <p>
-              Nomor telepon tidak ditampilkan di halaman publik. Jangan sebarkan kontak ini
-              di luar keperluan pengembalian barang.
+              Info penemuan untuk <strong>{report.name}</strong> sudah masuk ke admin.
+              Admin akan mencocokkan data dan menghubungkanmu dengan pemilik. Kontakmu
+              tidak ditampilkan di halaman publik.
             </p>
           </div>
-
-          {!contactRevealed ? (
-            <div className="contact-modal__locked">
-              <span className="contact-modal__masked">{maskPhone(report.contact?.phone)}</span>
-              <button type="button" className="btn btn--primary" onClick={revealContact}>
-                <Eye size={17} /> Tampilkan Kontak
-              </button>
-              <small>Akses kontak akan dicatat oleh sistem.</small>
-            </div>
-          ) : (
-            <div className="contact-modal__revealed">
-              <a href={`tel:${report.contact?.phone}`} className="contact-line">
-                <span>
-                  <Phone size={16} /> Nomor telepon
-                </span>
-                <strong>{report.contact?.phone}</strong>
-              </a>
-              <a href={`mailto:${report.contact?.email}`} className="contact-line">
-                <span>
-                  <Mail size={16} /> Email kampus
-                </span>
-                <strong>{report.contact?.email}</strong>
-              </a>
-              <a
-                href={whatsappLink(
-                  report.contact?.phone,
-                  `Halo, saya menghubungi terkait laporan "${report.name}" (${report.id}) di Campus Lost and Found USU.`,
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn--primary btn--block"
-              >
-                <MessageCircle size={18} /> Hubungi via WhatsApp
-              </a>
-              <p className="contact-modal__log">
-                <Info size={14} /> Akses kontak tercatat pada {formatDateTime(new Date().toISOString())}.
+        ) : (
+          <form id="finder-form" className="form-stack" onSubmit={handleFinderSubmit} noValidate>
+            <div className="contact-modal__privacy">
+              <LockKeyhole size={17} />
+              <p>
+                Data ini hanya dapat dilihat admin. Kontak pelapor dan kontakmu tidak
+                pernah ditampilkan ke pengguna lain.
               </p>
             </div>
-          )}
-        </div>
+
+            <div className="form-grid">
+              <label className={`field ${finderErrors.name ? 'has-error' : ''}`}>
+                <span className="field__label">Nama lengkap *</span>
+                <div className="input-icon">
+                  <User size={17} />
+                  <input
+                    name="name"
+                    className="input"
+                    value={finderForm.name}
+                    onChange={handleFinderChange}
+                    placeholder="Nama sesuai KTM"
+                  />
+                </div>
+                {finderErrors.name && <span className="field__error">{finderErrors.name}</span>}
+              </label>
+              <label className={`field ${finderErrors.nim ? 'has-error' : ''}`}>
+                <span className="field__label">NIM *</span>
+                <input
+                  name="nim"
+                  className="input"
+                  inputMode="numeric"
+                  value={finderForm.nim}
+                  onChange={handleFinderChange}
+                  placeholder="Contoh: 221402045"
+                />
+                {finderErrors.nim && <span className="field__error">{finderErrors.nim}</span>}
+              </label>
+            </div>
+
+            <label className={`field ${finderErrors.phone ? 'has-error' : ''}`}>
+              <span className="field__label">Nomor WhatsApp *</span>
+              <div className="input-icon">
+                <Phone size={17} />
+                <input
+                  name="phone"
+                  className="input"
+                  inputMode="tel"
+                  value={finderForm.phone}
+                  onChange={handleFinderChange}
+                  placeholder="0812xxxxxxx"
+                />
+              </div>
+              {finderErrors.phone && <span className="field__error">{finderErrors.phone}</span>}
+            </label>
+
+            <label className={`field ${finderErrors.note ? 'has-error' : ''}`}>
+              <span className="field__label">Lokasi &amp; kondisi penemuan *</span>
+              <textarea
+                name="note"
+                className="textarea"
+                rows={4}
+                value={finderForm.note}
+                onChange={handleFinderChange}
+                placeholder="Contoh: Saya menemukan dompet ini di meja perpustakaan lantai 2 dan menyimpannya di kantor keamanan…"
+              />
+              <span className="field__hint">
+                {finderForm.note.trim().length}/15 karakter minimum · Jangan unggah data sensitif.
+              </span>
+              {finderErrors.note && <span className="field__error">{finderErrors.note}</span>}
+            </label>
+
+            <p className="form-note">
+              <ShieldCheck size={15} /> Admin akan memverifikasi dulu sebelum menghubungkan
+              kamu dengan pemilik barang.
+            </p>
+          </form>
+        )}
       </Modal>
 
       <Modal

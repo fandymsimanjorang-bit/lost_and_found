@@ -11,8 +11,24 @@ const TONE_ICON = {
   danger: ShieldAlert,
 }
 
-export default function NotificationBell() {
-  const { notifications, unreadCount, markAllRead, markRead } = useApp()
+export default function NotificationBell({ scope = 'user' }) {
+  const {
+    notifications,
+    unreadCount,
+    markAllRead,
+    markRead,
+    adminNotifications,
+    unreadAdminCount,
+    markAllAdminRead,
+    markAdminRead,
+  } = useApp()
+  const isAdminScope = scope === 'admin'
+  const items = isAdminScope ? adminNotifications : notifications
+  const unread = isAdminScope ? unreadAdminCount : unreadCount
+  const markAll = isAdminScope ? markAllAdminRead : markAllRead
+  const markOne = isAdminScope ? markAdminRead : markRead
+  const label = isAdminScope ? 'Notifikasi admin' : 'Notifikasi pengguna'
+
   const [open, setOpen] = useState(false)
   const wrapperRef = useRef(null)
   const navigate = useNavigate()
@@ -36,7 +52,7 @@ export default function NotificationBell() {
   }, [open])
 
   const handleNotificationClick = (item) => {
-    markRead(item.id)
+    markOne(item.id)
     setOpen(false)
     if (item.link) navigate(item.link)
   }
@@ -47,30 +63,34 @@ export default function NotificationBell() {
         type="button"
         className={`icon-btn notif__trigger ${open ? 'is-active' : ''}`}
         onClick={() => setOpen((value) => !value)}
-        aria-label={`Notifikasi${unreadCount ? `, ${unreadCount} belum dibaca` : ''}`}
+        aria-label={`${label}${unread ? `, ${unread} belum dibaca` : ''}`}
         aria-expanded={open}
       >
         <Bell size={20} />
-        {unreadCount > 0 && <span className="notif__count">{unreadCount > 9 ? '9+' : unreadCount}</span>}
+        {unread > 0 && <span className="notif__count">{unread > 9 ? '9+' : unread}</span>}
       </button>
 
       {open && (
-        <div className="notif__panel" role="dialog" aria-label="Daftar notifikasi">
+        <div className="notif__panel" role="dialog" aria-label={`Daftar ${label.toLowerCase()}`}>
           <div className="notif__head">
             <div>
-              <strong>Notifikasi</strong>
-              <span>{unreadCount} belum dibaca</span>
+              <strong>{label}</strong>
+              <span>{unread} belum dibaca</span>
             </div>
-            <button type="button" className="text-btn" onClick={markAllRead} disabled={!unreadCount}>
+            <button type="button" className="text-btn" onClick={markAll} disabled={!unread}>
               <CheckCheck size={15} /> Tandai dibaca
             </button>
           </div>
 
           <div className="notif__list">
-            {notifications.length === 0 && (
-              <p className="notif__empty">Belum ada notifikasi untukmu.</p>
+            {items.length === 0 && (
+              <p className="notif__empty">
+                {isAdminScope
+                  ? 'Belum ada notifikasi admin.'
+                  : 'Belum ada notifikasi untukmu.'}
+              </p>
             )}
-            {notifications.slice(0, 8).map((item) => {
+            {items.slice(0, 8).map((item) => {
               const Icon = TONE_ICON[item.tone] ?? Info
               return (
                 <button
@@ -93,7 +113,11 @@ export default function NotificationBell() {
             })}
           </div>
 
-          <div className="notif__foot">Notifikasi tersimpan di perangkat ini (data demo).</div>
+          <div className="notif__foot">
+            {isAdminScope
+              ? 'Terpisah dari notifikasi pengguna · hanya terlihat di panel admin.'
+              : 'Notifikasi aktivitas pengguna di perangkat ini (data demo).'}
+          </div>
         </div>
       )}
     </div>

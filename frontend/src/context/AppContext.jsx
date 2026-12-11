@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import {
   DEMO_ADMIN,
   STATUS,
+  initialAdminNotifications,
   initialNotifications,
   mockReports,
 } from '../data/mockData'
@@ -11,6 +12,7 @@ const AppContext = createContext(null)
 
 const REPORTS_KEY = 'clf:reports:v1'
 const NOTIFICATIONS_KEY = 'clf:notifications:v1'
+const ADMIN_NOTIFICATIONS_KEY = 'clf:admin-notifications:v1'
 const ADMIN_KEY = 'clf:admin:v1'
 
 function readStorage(key, fallback) {
@@ -72,6 +74,9 @@ export function AppProvider({ children }) {
   const [notifications, setNotifications] = useState(() =>
     readStorage(NOTIFICATIONS_KEY, initialNotifications),
   )
+  const [adminNotifications, setAdminNotifications] = useState(() =>
+    readStorage(ADMIN_NOTIFICATIONS_KEY, initialAdminNotifications),
+  )
   const [isAdmin, setIsAdmin] = useState(() => {
     try {
       return localStorage.getItem(ADMIN_KEY) === '1'
@@ -83,6 +88,10 @@ export function AppProvider({ children }) {
 
   useEffect(() => writeStorage(REPORTS_KEY, reports), [reports])
   useEffect(() => writeStorage(NOTIFICATIONS_KEY, notifications), [notifications])
+  useEffect(
+    () => writeStorage(ADMIN_NOTIFICATIONS_KEY, adminNotifications),
+    [adminNotifications],
+  )
 
   const removeToast = useCallback((id) => {
     setToasts((current) => current.filter((toast) => toast.id !== id))
@@ -109,6 +118,22 @@ export function AppProvider({ children }) {
     }
     setNotifications((current) => [notification, ...current].slice(0, 30))
   }, [])
+
+  const pushAdminNotification = useCallback(
+    ({ title, message, tone = 'info', link = '/admin' }) => {
+      const notification = {
+        id: `ADM-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+        title,
+        message,
+        tone,
+        link,
+        time: new Date().toISOString(),
+        read: false,
+      }
+      setAdminNotifications((current) => [notification, ...current].slice(0, 30))
+    },
+    [],
+  )
 
   const login = useCallback(
     (email, password) => {
@@ -154,10 +179,15 @@ export function AppProvider({ children }) {
         ...statusNotification(STATUS.PENDING, report),
         link: `/barang/${report.id}`,
       })
+      pushAdminNotification({
+        title: 'Laporan baru menunggu verifikasi',
+        message: `${report.name} · ${report.reporter?.name ?? 'Pengguna'} baru saja dikirim.`,
+        tone: 'warning',
+      })
       pushToast('Laporan berhasil dikirim. Menunggu verifikasi admin.', 'success')
       return report
     },
-    [reports, pushNotification, pushToast],
+    [reports, pushNotification, pushAdminNotification, pushToast],
   )
 
   const updateStatus = useCallback(
@@ -236,10 +266,50 @@ export function AppProvider({ children }) {
         tone: 'info',
         link: `/barang/${updated.id}`,
       })
+      pushAdminNotification({
+        title: 'Klaim baru diajukan',
+        message: `${claim.name} mengajukan klaim untuk "${updated.name}".`,
+        tone: 'info',
+      })
       pushToast('Klaim berhasil diajukan. Admin akan menghubungi kamu.', 'success')
       return updated
     },
-    [reports, pushNotification, pushToast],
+    [reports, pushNotification, pushAdminNotification, pushToast],
+  )
+
+  const submitFinderInfo = useCallback(
+    (id, info) => {
+      const target = reports.find((report) => report.id === id)
+      if (!target) return null
+      const updated = {
+        ...target,
+        inquiries: [
+          ...(target.inquiries ?? []),
+          {
+            ...info,
+            id: `FIN-${Date.now().toString().slice(-4)}`,
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      }
+      setReports((current) =>
+        current.map((report) => (report.id === id ? updated : report)),
+      )
+      pushNotification({
+        title: 'Info penemuan terkirim',
+        message: `Admin akan menghubungkanmu dengan pelapor "${updated.name}".`,
+        tone: 'info',
+        link: `/barang/${updated.id}`,
+      })
+      pushAdminNotification({
+        title: 'Info penemuan baru',
+        message: `${info.name} melaporkan menemukan "${updated.name}".`,
+        tone: 'info',
+      })
+      pushToast('Info penemuan terkirim. Admin akan menghubungkanmu dengan pemilik.', 'success')
+      return updated
+    },
+    [reports, pushNotification, pushAdminNotification, pushToast],
   )
 
   const markAllRead = useCallback(() => {
@@ -252,19 +322,33 @@ export function AppProvider({ children }) {
     )
   }, [])
 
+  const markAllAdminRead = useCallback(() => {
+    setAdminNotifications((current) => current.map((item) => ({ ...item, read: true })))
+  }, [])
+
+  const markAdminRead = useCallback((id) => {
+    setAdminNotifications((current) =>
+      current.map((item) => (item.id === id ? { ...item, read: true } : item)),
+    )
+  }, [])
+
   const resetDemo = useCallback(() => {
     setReports(mockReports)
     setNotifications(initialNotifications)
+    setAdminNotifications(initialAdminNotifications)
     pushToast('Data demo berhasil dikembalikan ke kondisi awal.', 'success')
   }, [pushToast])
 
   const unreadCount = notifications.filter((item) => !item.read).length
+  const unreadAdminCount = adminNotifications.filter((item) => !item.read).length
 
   const value = useMemo(
     () => ({
       reports,
       notifications,
       unreadCount,
+      adminNotifications,
+      unreadAdminCount,
       isAdmin,
       toasts,
       login,
@@ -273,8 +357,11 @@ export function AppProvider({ children }) {
       updateStatus,
       deleteReport,
       submitClaim,
+      submitFinderInfo,
       markAllRead,
       markRead,
+      markAllAdminRead,
+      markAdminRead,
       resetDemo,
       pushToast,
       removeToast,
@@ -283,6 +370,8 @@ export function AppProvider({ children }) {
       reports,
       notifications,
       unreadCount,
+      adminNotifications,
+      unreadAdminCount,
       isAdmin,
       toasts,
       login,
@@ -291,8 +380,11 @@ export function AppProvider({ children }) {
       updateStatus,
       deleteReport,
       submitClaim,
+      submitFinderInfo,
       markAllRead,
       markRead,
+      markAllAdminRead,
+      markAdminRead,
       resetDemo,
       pushToast,
       removeToast,

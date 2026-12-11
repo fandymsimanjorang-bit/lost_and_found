@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import { useApp } from '../context/AppContext'
 import Footer from './Footer'
 import Navbar from './Navbar'
 
@@ -24,6 +25,7 @@ const scrollButtonStyle = {
 
 export default function Layout() {
   const location = useLocation()
+  const { isAdmin } = useApp()
   const [isNearBottom, setIsNearBottom] = useState(false)
 
   useEffect(() => {
@@ -50,6 +52,13 @@ export default function Layout() {
 
   return (
     <div className="app-shell">
+      {isAdmin && (
+        <div className="admin-mode-bar" role="status">
+          <ShieldCheck size={15} />
+          <span>Mode Admin aktif — kamu sedang melihat situs sebagai pengguna.</span>
+          <Link to="/admin">Buka Dashboard Admin</Link>
+        </div>
+      )}
       <Navbar />
       <main className="app-main">
         <Outlet />

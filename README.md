@@ -28,7 +28,7 @@ Alasan memakai CSS murni: build lebih sederhana, tidak perlu konfigurasi tambaha
 | --- | --- | --- |
 | `/` | Landing Page | Hero, pencarian cepat, statistik, barang terbaru, alur kerja, kategori, CTA. |
 | `/barang` | Daftar Barang | Pencarian, filter tipe/kategori/lokasi/status, urutan, grid kartu, pagination "muat lebih banyak". |
-| `/barang/:id` | Detail Barang | Foto/ilustrasi, deskripsi, info pelapor, status, tombol klaim & kontak, barang terkait. |
+| `/barang/:id` | Detail Barang | Foto/ilustrasi, deskripsi, info pelapor, status, tombol klaim / info penemuan, barang terkait. |
 | `/lapor` | Form Laporan | Pilih tipe hilang/ditemukan, detail barang, unggah foto (opsional), data pelapor, validasi, halaman sukses. |
 | `/tentang` | Tentang | Penjelasan platform, alur, aturan, dan komitmen privasi. |
 | `/admin/login` | Login Admin | Form login demo + tombol isi otomatis kredensial. |
@@ -47,8 +47,9 @@ Halaman publik dibungkus `Layout` (navbar + footer + toast). Halaman admin memak
 - **Pencarian** nama/deskripsi/lokasi dan **filter** tipe, kategori, lokasi, status, serta pengurutan.
 - **Detail barang** lengkap dengan status dan riwayat klaim.
 - **Ajukan klaim** (khusus barang ditemukan berstatus Terverifikasi): nama, NIM, WhatsApp, bukti kepemilikan. Status otomatis berubah menjadi *Dalam Proses Klaim*.
-- **Kontak aman**: nomor telepon tidak tampil di halaman publik. Pengguna harus menekan "Hubungi Pelapor" → "Tampilkan Kontak" di dalam modal, dan akses dicatat. Nomor tetap disamarkan sampai pengguna memilih menampilkannya.
-- **Notifikasi** in-app (lonceng) untuk perubahan status dan klaim, tersimpan di `localStorage`.
+- **Saya Menemukan Barang Ini** (khusus laporan barang hilang): pengguna mengirim nama, NIM, WhatsApp, dan lokasi penemuan. Data masuk ke admin, bukan ditampilkan ke publik.
+- **Kontak sepenuhnya privat**: nomor telepon/email pelapor **tidak pernah** dirender di halaman publik. Tidak ada tombol "tampilkan kontak". Pengguna hanya bisa mengajukan klaim/info penemuan; admin yang mencocokkan data lalu menghubungkan kedua pihak.
+- **Notifikasi pengguna** in-app (lonceng di navbar) untuk perubahan status laporan dan klaim, tersimpan di `localStorage`.
 - **Salin tautan** laporan, breadcrumb, dan tampilan responsif desktop/mobile.
 
 ### Admin
@@ -58,7 +59,9 @@ Halaman publik dibungkus `Layout` (navbar + footer + toast). Halaman admin memak
 - **Aksi**: lihat detail, verifikasi, tolak (dengan alasan), hapus, tandai barang dikembalikan (dari status Terverifikasi maupun Dalam Proses Klaim).
 - Saat barang ditandai dikembalikan, seluruh klaim pada laporan otomatis berstatus **Disetujui**.
 - **Laporan selesai tidak dihapus otomatis.** Laporan tetap tersimpan sebagai arsip dengan status *Barang Dikembalikan* (bukti riwayat + statistik). Hapus manual hanya untuk laporan spam/duplikat/tidak valid.
-- **Modal detail** berisi data pelapor, kontak (khusus admin, untuk verifikasi), dan daftar klaim yang masuk.
+- **Modal detail** berisi data pelapor, kontak (khusus admin, untuk verifikasi), daftar klaim, dan info penemuan dari pengguna.
+- **Notifikasi admin terpisah** (lonceng di header dashboard): laporan baru masuk, klaim baru, dan info penemuan. Tidak tercampur dengan notifikasi pengguna.
+- **Mode admin** ditandai jelas: saat login, situs publik menampilkan strip "Mode Admin aktif" dengan tautan ke dashboard.
 - **Chart distribusi kategori**, **antrean verifikasi**, dan **aktivitas terbaru**.
 - **Reset data demo** untuk mengembalikan data awal.
 - Tampilan mobile berubah menjadi daftar kartu (bukan tabel).
@@ -86,7 +89,8 @@ Laporan baru selalu masuk sebagai *Menunggu Verifikasi*. Laporan berstatus Menun
 ### Pencari barang
 1. Buka `/barang`, cari/filter barang.
 2. Buka detail → baca deskripsi dan status.
-3. Jika barang ditemukan dan terverifikasi: **Ajukan Klaim** atau **Hubungi Pelapor**.
+3. Jika barang ditemukan dan terverifikasi: **Ajukan Klaim**.
+   Jika kamu menemukan barang orang lain: **Saya Menemukan Barang Ini** (datanya masuk ke admin).
 4. Kontak hanya terbuka setelah konfirmasi di modal; akses tercatat.
 
 ### Admin
@@ -180,17 +184,33 @@ npm rebuild esbuild
 Tersedia tombol **Isi otomatis** di halaman login.
 
 ### Data demo
-- Tersimpan di `localStorage` dengan key `clf:reports:v1`, `clf:notifications:v1`, `clf:admin:v1`.
+- Tersimpan di `localStorage` dengan key `clf:reports:v1`, `clf:notifications:v1`, `clf:admin-notifications:v1`, `clf:admin:v1`.
 - Gunakan **Reset data demo** di dashboard admin untuk mengembalikan 12 laporan awal.
 - Menghapus data situs di browser juga akan mengembalikan kondisi awal.
 
 ---
 
-## 7. Catatan Keamanan & Privasi (penting untuk tahap backend)
+## 7. Peran: Pengguna vs Admin
+
+| | Pengguna (publik) | Admin |
+| --- | --- | --- |
+| Akses | `/`, `/barang`, `/lapor`, `/tentang` | `/admin/login` → `/admin` |
+| Melihat kontak pelapor | Tidak pernah | Ya, di modal detail (untuk verifikasi) |
+| Menghubungi pihak lain | Lewat klaim / info penemuan | Menghubungkan kedua pihak setelah verifikasi |
+| Notifikasi | Lonceng "Notifikasi pengguna" di navbar | Lonceng "Notifikasi admin" di header dashboard |
+| Mengubah status | Tidak | Ya |
+
+Saat admin login dan membuka situs publik, muncul strip **"Mode Admin aktif"** agar tidak tertukar dengan tampilan pengguna.
+
+---
+
+## 8. Catatan Keamanan & Privasi (penting untuk tahap backend)
 
 Yang sudah disimulasikan di frontend:
-- Nomor telepon tidak dirender di halaman publik; hanya muncul di modal setelah konfirmasi.
-- Kontak pelapor hanya ditampilkan penuh kepada admin.
+- Nomor telepon/email pelapor **tidak pernah** dirender di halaman publik.
+- Pengguna hanya bisa mengirim klaim atau info penemuan; datanya masuk ke admin.
+- Kontak pelapor dan kontak pengirim hanya tampil di panel admin.
+- Notifikasi pengguna dan admin disimpan terpisah.
 - Validasi form di sisi klien (format email kampus, nomor WhatsApp, panjang deskripsi).
 - Route admin diproteksi dan sesi disimpan lokal.
 
@@ -203,7 +223,7 @@ Yang **belum** ada dan wajib dibuat di Stage 2:
 
 ---
 
-## 8. Roadmap
+## 9. Roadmap
 
 | Tahap | Fokus |
 | --- | --- |

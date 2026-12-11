@@ -333,6 +333,36 @@ export const mockReports = [
   },
 ]
 
+export const initialAdminNotifications = [
+  {
+    id: 'ADM-NTF-001',
+    title: '2 laporan menunggu verifikasi',
+    message: 'Tinjau laporan baru agar dapat tayang di pencarian publik.',
+    time: '2026-12-01T09:10:00+07:00',
+    read: false,
+    tone: 'warning',
+    link: '/admin',
+  },
+  {
+    id: 'ADM-NTF-002',
+    title: 'Klaim baru diajukan',
+    message: 'Aulia Rahmadani mengajukan klaim untuk "iPhone 13 Biru".',
+    time: '2026-11-30T14:05:00+07:00',
+    read: false,
+    tone: 'info',
+    link: '/admin',
+  },
+  {
+    id: 'ADM-NTF-003',
+    title: 'Laporan baru masuk',
+    message: 'Tumbler Hydro Flask Biru menunggu pemeriksaan admin.',
+    time: '2026-11-30T10:22:00+07:00',
+    read: true,
+    tone: 'info',
+    link: '/admin',
+  },
+]
+
 export const initialNotifications = [
   {
     id: 'NTF-001',

@@ -10,6 +10,7 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
+  MessageCircle,
   PackageSearch,
   RefreshCcw,
   RotateCcw,
@@ -24,6 +25,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
 import Modal from '../components/Modal'
 import EmptyState from '../components/EmptyState'
+import NotificationBell from '../components/NotificationBell'
 import { StatusBadge, TypeBadge } from '../components/Badges'
 import ItemPhoto from '../components/ItemPhoto'
 import { useApp } from '../context/AppContext'
@@ -50,7 +52,7 @@ const TABS = [
 export default function AdminDashboardPage() {
   const {
     reports,
-    notifications,
+    adminNotifications,
     isAdmin,
     logout,
     updateStatus,
@@ -230,6 +232,7 @@ export default function AdminDashboardPage() {
             <Link to="/" className="admin-header__link">
               <ExternalLink size={16} /> Lihat situs
             </Link>
+            <NotificationBell scope="admin" />
             <div className="admin-user">
               <span className="avatar avatar--sm">AD</span>
               <div>
@@ -561,12 +564,12 @@ export default function AdminDashboardPage() {
                 <div className="admin-panel__head admin-panel__head--compact">
                   <div>
                     <h2>Aktivitas terbaru</h2>
-                    <p>Notifikasi sistem</p>
+                    <p>Aktivitas admin</p>
                   </div>
                   <Clock3 size={18} className="admin-panel__icon" />
                 </div>
                 <ul className="activity-list">
-                  {notifications.slice(0, 4).map((item) => (
+                  {adminNotifications.slice(0, 4).map((item) => (
                     <li key={item.id}>
                       <span className={`activity-dot activity-dot--${item.tone}`} />
                       <div>
@@ -704,6 +707,38 @@ export default function AdminDashboardPage() {
                 <p className="admin-detail__muted">Belum ada klaim untuk laporan ini.</p>
               )}
             </div>
+
+            {(detail.type === 'hilang' || detail.inquiries?.length > 0) && (
+              <div className="admin-detail__claims">
+                <h4>
+                  <MessageCircle size={17} /> Info penemuan dari pengguna (
+                  {detail.inquiries?.length ?? 0})
+                </h4>
+                {detail.inquiries?.length > 0 ? (
+                  <ul>
+                    {detail.inquiries.map((item) => (
+                      <li key={item.id}>
+                        <div className="admin-claim__head">
+                          <span className="avatar avatar--sm">{initials(item.name)}</span>
+                          <div>
+                            <strong>{item.name}</strong>
+                            <span>
+                              {item.nim} · {item.phone}
+                            </span>
+                          </div>
+                        </div>
+                        <p>{item.note}</p>
+                        <small>{formatDateTime(item.createdAt)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="admin-detail__muted">
+                    Belum ada pengguna yang melaporkan menemukan barang ini.
+                  </p>
+                )}
+              </div>
+            )}
 
             <p className="admin-detail__note">
               <ShieldCheck size={14} /> Kontak hanya ditampilkan di panel admin untuk
