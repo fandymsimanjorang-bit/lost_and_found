@@ -799,6 +799,26 @@
   border-radius: 14px;
 }
 
+.detail-photo-card .item-photo.item-photo--upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto !important;
+  min-height: 260px;
+  max-height: 460px;
+  padding: 12px 12px 48px;
+  background-color: #f3f6f4;
+  overflow: hidden;
+}
+
+.detail-photo-card .item-photo--upload .item-photo__img {
+  width: 100%;
+  height: auto !important;
+  max-height: 390px;
+  object-fit: contain !important;
+  display: block;
+}
+
 .detail-photo-card__pills {
   position: absolute;
   left: 22px;
@@ -1597,8 +1617,11 @@
 
 .photo-preview img {
   width: 100%;
-  max-height: 300px;
-  object-fit: cover;
+  height: auto;
+  max-height: 340px;
+  object-fit: contain;
+  display: block;
+  background-color: #f3f6f4;
 }
 
 .photo-preview__meta {
@@ -2945,4 +2968,529 @@
   .faq-item summary {
     font-size: 12.5px;
   }
+}
+
+/* ==========================================================================
+   Perbaikan Mode Gelap: Barang Hilang, Barang Ditemukan, & Tentang
+   ========================================================================== */
+
+[data-theme="dark"] .page-hero,
+.dark .page-hero,
+body.dark-mode .page-hero {
+  background:
+    radial-gradient(800px 360px at 90% -10%, rgba(24, 160, 107, 0.16), transparent 65%),
+    linear-gradient(180deg, #07291c 0%, #051d14 100%);
+  border-bottom-color: rgba(216, 239, 227, 0.12);
+}
+
+[data-theme="dark"] .page-hero h1,
+.dark .page-hero h1,
+body.dark-mode .page-hero h1 {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .page-hero p,
+.dark .page-hero p,
+body.dark-mode .page-hero p {
+  color: rgba(216, 239, 227, 0.78);
+}
+
+/* Tab filter (Semua Laporan / Barang Hilang / Barang Ditemukan) */
+[data-theme="dark"] .tabs .tab,
+.dark .tabs .tab,
+body.dark-mode .tabs .tab {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(216, 239, 227, 0.78);
+  border-color: rgba(216, 239, 227, 0.14);
+}
+
+[data-theme="dark"] .tabs .tab.is-active,
+[data-theme="dark"] .tabs .tab[aria-selected="true"],
+.dark .tabs .tab.is-active,
+.dark .tabs .tab[aria-selected="true"] {
+  background: #149664;
+  color: #ffffff;
+  border-color: #149664;
+}
+
+/* Kartu filter & input pencarian di Barang Hilang / Ditemukan */
+[data-theme="dark"] .filter-card,
+.dark .filter-card,
+body.dark-mode .filter-card {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.14);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .filter-card__search,
+.dark .filter-card__search,
+body.dark-mode .filter-card__search {
+  background: #061e15;
+  border-color: rgba(216, 239, 227, 0.16);
+}
+
+[data-theme="dark"] .filter-card__search input,
+.dark .filter-card__search input,
+body.dark-mode .filter-card__search input {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .filter-card__search input::placeholder,
+.dark .filter-card__search input::placeholder,
+body.dark-mode .filter-card__search input::placeholder {
+  color: rgba(216, 239, 227, 0.5);
+}
+
+/* Halaman Tentang: kartu alur & teks agar kontras dan tidak menyilaukan */
+[data-theme="dark"] .flow-card,
+.dark .flow-card,
+body.dark-mode .flow-card {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.14);
+}
+
+[data-theme="dark"] .flow-card__head h3,
+.dark .flow-card__head h3,
+body.dark-mode .flow-card__head h3 {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .flow-card__head p,
+[data-theme="dark"] .flow-list p,
+.dark .flow-card__head p,
+.dark .flow-list p,
+body.dark-mode .flow-card__head p,
+body.dark-mode .flow-list p {
+  color: rgba(216, 239, 227, 0.78);
+}
+
+[data-theme="dark"] .flow-list li,
+.dark .flow-list li,
+body.dark-mode .flow-list li {
+  border-bottom-color: rgba(216, 239, 227, 0.12);
+}
+
+[data-theme="dark"] .flow-list li > span,
+.dark .flow-list li > span,
+body.dark-mode .flow-list li > span {
+  background: rgba(24, 160, 107, 0.18);
+  border-color: rgba(24, 160, 107, 0.35);
+  color: #9be7c4;
+}
+
+/* ==========================================================================
+   Perbaikan Segmented Tabs (Semua Laporan / Barang Hilang / Barang Ditemukan)
+   ========================================================================== */
+
+[data-theme="dark"] .segmented-tabs,
+[data-theme="dark"] .type-tabs,
+[data-theme="dark"] .filter-tabs,
+[data-theme="dark"] [role="tablist"],
+.dark .segmented-tabs,
+.dark .type-tabs,
+.dark .filter-tabs,
+.dark [role="tablist"],
+body.dark-mode .segmented-tabs,
+body.dark-mode .type-tabs,
+body.dark-mode .filter-tabs,
+body.dark-mode [role="tablist"] {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(216, 239, 227, 0.14);
+}
+
+[data-theme="dark"] .segmented-tabs button,
+[data-theme="dark"] .type-tabs button,
+[data-theme="dark"] .filter-tabs button,
+[data-theme="dark"] [role="tab"],
+.dark .segmented-tabs button,
+.dark .type-tabs button,
+.dark .filter-tabs button,
+.dark [role="tab"],
+body.dark-mode .segmented-tabs button,
+body.dark-mode .type-tabs button,
+body.dark-mode .filter-tabs button,
+body.dark-mode [role="tab"] {
+  color: rgba(216, 239, 227, 0.72);
+}
+
+[data-theme="dark"] .segmented-tabs button:hover,
+[data-theme="dark"] .type-tabs button:hover,
+[data-theme="dark"] .filter-tabs button:hover,
+[data-theme="dark"] [role="tab"]:hover,
+.dark .segmented-tabs button:hover,
+.dark .type-tabs button:hover,
+.dark .filter-tabs button:hover,
+.dark [role="tab"]:hover {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .segmented-tabs button.is-active,
+[data-theme="dark"] .segmented-tabs button.active,
+[data-theme="dark"] .segmented-tabs button[aria-selected="true"],
+[data-theme="dark"] .type-tabs button.is-active,
+[data-theme="dark"] .type-tabs button.active,
+[data-theme="dark"] .type-tabs button[aria-selected="true"],
+[data-theme="dark"] .filter-tabs button.is-active,
+[data-theme="dark"] .filter-tabs button.active,
+[data-theme="dark"] .filter-tabs button[aria-selected="true"],
+[data-theme="dark"] [role="tab"].is-active,
+[data-theme="dark"] [role="tab"].active,
+[data-theme="dark"] [role="tab"][aria-selected="true"],
+.dark [role="tab"].is-active,
+.dark [role="tab"].active,
+.dark [role="tab"][aria-selected="true"] {
+  background: #149664;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Perbaikan Mode Gelap: Seluruh Halaman Tentang (/tentang)
+   ========================================================================== */
+
+[data-theme="dark"] .about-hero,
+.dark .about-hero,
+body.dark-mode .about-hero {
+  background:
+    radial-gradient(900px 460px at 92% -10%, rgba(242, 182, 75, 0.14), transparent 62%),
+    radial-gradient(700px 400px at 4% 30%, rgba(24, 160, 107, 0.16), transparent 65%),
+    linear-gradient(180deg, #07291c 0%, #051d14 100%);
+  border-bottom-color: rgba(216, 239, 227, 0.12);
+}
+
+[data-theme="dark"] .about-hero h1,
+.dark .about-hero h1,
+body.dark-mode .about-hero h1 {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .about-hero__copy > p,
+.dark .about-hero__copy > p,
+body.dark-mode .about-hero__copy > p {
+  color: rgba(216, 239, 227, 0.8);
+}
+
+[data-theme="dark"] .about-quote,
+.dark .about-quote,
+body.dark-mode .about-quote {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.15);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .about-quote__icon,
+.dark .about-quote__icon,
+body.dark-mode .about-quote__icon {
+  background: rgba(24, 160, 107, 0.18);
+  border-color: rgba(24, 160, 107, 0.35);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .about-quote h3,
+[data-theme="dark"] .about-quote__stats strong,
+.dark .about-quote h3,
+.dark .about-quote__stats strong,
+body.dark-mode .about-quote h3,
+body.dark-mode .about-quote__stats strong {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .about-quote p,
+[data-theme="dark"] .about-quote__stats span,
+.dark .about-quote p,
+.dark .about-quote__stats span,
+body.dark-mode .about-quote p,
+body.dark-mode .about-quote__stats span {
+  color: rgba(216, 239, 227, 0.75);
+}
+
+[data-theme="dark"] .about-quote__stats,
+.dark .about-quote__stats,
+body.dark-mode .about-quote__stats {
+  border-top-color: rgba(216, 239, 227, 0.14);
+}
+
+[data-theme="dark"] .about-float--bottom,
+.dark .about-float--bottom,
+body.dark-mode .about-float--bottom {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.18);
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .value-card,
+[data-theme="dark"] .status-flow__item,
+.dark .value-card,
+.dark .status-flow__item,
+body.dark-mode .value-card,
+body.dark-mode .status-flow__item {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.14);
+}
+
+[data-theme="dark"] .value-card__icon,
+.dark .value-card__icon,
+body.dark-mode .value-card__icon {
+  background: rgba(24, 160, 107, 0.18);
+  border-color: rgba(24, 160, 107, 0.35);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .value-card h3,
+[data-theme="dark"] .status-
+
+/* ==========================================================================
+   Perbaikan Mode Gelap: Halaman Formulir Laporan (/lapor)
+   ========================================================================== */
+
+[data-theme="dark"] .form-card,
+[data-theme="dark"] .report-submit,
+[data-theme="dark"] .aside-card,
+[data-theme="dark"] .report-success,
+.dark .form-card,
+.dark .report-submit,
+.dark .aside-card,
+.dark .report-success,
+body.dark-mode .form-card,
+body.dark-mode .report-submit,
+body.dark-mode .aside-card,
+body.dark-mode .report-success {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.14);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .aside-card--green,
+.dark .aside-card--green,
+body.dark-mode .aside-card--green {
+  background:
+    radial-gradient(300px 160px at 100% 0%, rgba(242, 182, 75, 0.14), transparent 70%),
+    linear-gradient(155deg, #092c1e 0%, #104932 100%);
+  border-color: rgba(24, 160, 107, 0.35);
+}
+
+[data-theme="dark"] .aside-card--soft,
+.dark .aside-card--soft,
+body.dark-mode .aside-card--soft {
+  background: #09261b;
+  border-color: rgba(24, 160, 107, 0.25);
+}
+
+[data-theme="dark"] .form-card__head h2,
+[data-theme="dark"] .aside-card h3,
+[data-theme="dark"] .report-success h1,
+.dark .form-card__head h2,
+.dark .aside-card h3,
+.dark .report-success h1,
+body.dark-mode .form-card__head h2,
+body.dark-mode .aside-card h3,
+body.dark-mode .report-success h1 {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .form-card__head p,
+[data-theme="dark"] .aside-card p,
+[data-theme="dark"] .tips-list li,
+[data-theme="dark"] .report-submit__progress > span,
+[data-theme="dark"] .report-submit__note,
+[data-theme="dark"] .report-success > p,
+.dark .form-card__head p,
+.dark .aside-card p,
+.dark .tips-list li,
+.dark .report-submit__progress > span,
+.dark .report-submit__note,
+.dark .report-success > p,
+body.dark-mode .form-card__head p,
+body.dark-mode .aside-card p,
+body.dark-mode .tips-list li,
+body.dark-mode .report-submit__progress > span,
+body.dark-mode .report-submit__note,
+body.dark-mode .report-success > p {
+  color: rgba(216, 239, 227, 0.78);
+}
+
+/* Pilihan jenis laporan (Barang Hilang / Barang Ditemukan) */
+[data-theme="dark"] .type-option,
+.dark .type-option,
+body.dark-mode .type-option {
+  background: #061e15;
+  border-color: rgba(216, 239, 227, 0.16);
+}
+
+[data-theme="dark"] .type-option:hover,
+.dark .type-option:hover,
+body.dark-mode .type-option:hover {
+  background: #09281c;
+  border-color: rgba(24, 160, 107, 0.45);
+}
+
+[data-theme="dark"] .type-option.is-selected,
+.dark .type-option.is-selected,
+body.dark-mode .type-option.is-selected {
+  background: rgba(24, 160, 107, 0.16);
+  border-color: #18a06b;
+  box-shadow: 0 0 0 3px rgba(24, 160, 107, 0.15);
+}
+
+[data-theme="dark"] .type-option__body strong,
+.dark .type-option__body strong,
+body.dark-mode .type-option__body strong {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .type-option__body small,
+.dark .type-option__body small,
+body.dark-mode .type-option__body small {
+  color: rgba(216, 239, 227, 0.72);
+}
+
+[data-theme="dark"] .type-option__check,
+.dark .type-option__check,
+body.dark-mode .type-option__check {
+  background: #061e15;
+  border-color: rgba(216, 239, 227, 0.3);
+}
+
+/* Label & hint field formulir */
+[data-theme="dark"] .form-card .field__label,
+[data-theme="dark"] .form-card label > span:first-child,
+.dark .form-card .field__label,
+.dark .form-card label > span:first-child,
+body.dark-mode .form-card .field__label,
+body.dark-mode .form-card label > span:first-child {
+  color: #e2f5eb;
+}
+
+[data-theme="dark"] .form-card .field__hint,
+.dark .form-card .field__hint,
+body.dark-mode .form-card .field__hint {
+  color: rgba(216, 239, 227, 0.65);
+}
+
+/* Area upload foto & preview */
+[data-theme="dark"] .upload-zone,
+.dark .upload-zone,
+body.dark-mode .upload-zone {
+  background: #061e15;
+  border-color: rgba(216, 239, 227, 0.24);
+}
+
+[data-theme="dark"] .upload-zone:hover,
+[data-theme="dark"] .upload-zone.is-dragging,
+.dark .upload-zone:hover,
+.dark .upload-zone.is-dragging,
+body.dark-mode .upload-zone:hover,
+body.dark-mode .upload-zone.is-dragging {
+  background: rgba(24, 160, 107, 0.14);
+  border-color: #18a06b;
+}
+
+[data-theme="dark"] .upload-zone strong,
+.dark .upload-zone strong,
+body.dark-mode .upload-zone strong {
+  color: #f2fbf6;
+}
+
+[data-theme="dark"] .upload-zone > span,
+.dark .upload-zone > span,
+body.dark-mode .upload-zone > span {
+  color: rgba(216, 239, 227, 0.72);
+}
+
+[data-theme="dark"] .photo-preview,
+[data-theme="dark"] .photo-preview img,
+.dark .photo-preview,
+.dark .photo-preview img,
+body.dark-mode .photo-preview,
+body.dark-mode .photo-preview img {
+  background: #061e15;
+  border-color: rgba(216, 239, 227, 0.16);
+}
+
+[data-theme="dark"] .photo-preview__meta,
+.dark .photo-preview__meta,
+body.dark-mode .photo-preview__meta {
+  background: #0b2e20;
+  border-top-color: rgba(216, 239, 227, 0.14);
+}
+
+[data-theme="dark"] .photo-preview__meta > span,
+.dark .photo-preview__meta > span,
+body.dark-mode .photo-preview__meta > span {
+  color: rgba(216, 239, 227, 0.8);
+}
+
+/* ==========================================================================
+   Paksa Kartu Formulir Mode Gelap Jadi Hijau Gelap (Bukan Putih)
+   ========================================================================== */
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-card,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .report-submit,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .aside-card {
+  background: #0b2e20;
+  border-color: rgba(216, 239, 227, 0.16);
+  color: #f2fbf6;
+  box-shadow: none;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .type-option {
+  background: #061e15;
+  border-color: rgba(216, 239, 227, 0.18);
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .type-option.is-selected {
+  background: #0f3d2b;
+  border-color: #18a06b;
+  box-shadow: 0 0 0 2px rgba(24, 160, 107, 0.25);
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .type-option__body strong,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-card__head h2 {
+  color: #f2fbf6;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .type-option__body small,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-card__head p,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-card .field__hint {
+  color: rgba(216, 239, 227, 0.76);
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-card .field__label,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-card label > span:first-child {
+  color: #e2f5eb;
+}
+
+/* ==========================================================================
+   Perbaikan Mode Gelap: Input Saat Diisi Agar Tidak Kembali Putih
+   ========================================================================== */
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field input,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field select,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field textarea,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .input,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .input-box,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .form-control,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field__control {
+  background-color: #061e15 !important;
+  color: #f2fbf6 !important;
+  border-color: rgba(216, 239, 227, 0.22) !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field input:focus,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field select:focus,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field textarea:focus,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .input:focus-within,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field__control:focus-within {
+  background-color: #08261b !important;
+  color: #f2fbf6 !important;
+  border-color: #18a06b !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field input:-webkit-autofill,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field input:-webkit-autofill:hover,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field input:-webkit-autofill:focus,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field textarea:-webkit-autofill,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .field select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #061e15 inset !important;
+  -webkit-text-fill-color: #f2fbf6 !important;
+  caret-color: #f2fbf6 !important;
 }
