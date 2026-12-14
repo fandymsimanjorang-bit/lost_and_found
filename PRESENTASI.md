@@ -208,7 +208,7 @@ Kalau waktu mepet, lewati pembuatan laporan dan langsung pakai laporan dummy yan
 
 > "Saya buka salah satu laporan yang menunggu verifikasi — ini laporan yang barusan dikirim dari sisi pengguna.
 >
-> Di modal detail, admin bisa melihat data lengkap: deskripsi, foto, **data pelapor, dan kontak** — nama, NIM, WhatsApp, email. **Kontak hanya terlihat di sini, oleh admin**, dan dipakai untuk verifikasi.
+> Di modal detail, admin bisa melihat data lengkap: deskripsi, foto, **data pelapor, dan kontak** — nama, NIM, WhatsApp, email. **Kontak hanya terlihat di sini, oleh admin**, dan dipakai untuk verifikasi. Dari modal ini admin juga bisa langsung menghubungi pelapor lewat **WhatsApp** atau **Gmail**.
 >
 > Kalau datanya masuk akal, saya klik **Verifikasi**. Statusnya berubah menjadi **Terverifikasi**, laporan tayang di publik, dan pengguna otomatis mendapat notifikasi.
 >
@@ -234,7 +234,7 @@ Kalau waktu mepet, lewati pembuatan laporan dan langsung pakai laporan dummy yan
 
 > "Kalau tadi ada pengguna yang menekan **Saya Menemukan Barang Ini**, datanya muncul di sini — bukan di halaman publik.
 >
-> Jadi alurnya: penemu mengirim info → admin melihat kontak penemu dan kontak pelapor → admin memverifikasi → admin yang menghubungkan keduanya. **Tidak ada kontak yang bocor ke publik, dan tidak ada klaim tanpa verifikasi.**"
+> Jadi alurnya: penemu mengirim info → admin melihat kontak penemu dan kontak pelapor → admin memverifikasi → admin menghubungkan keduanya lewat **WhatsApp atau Gmail**. **Tidak ada kontak yang bocor ke publik, dan tidak ada klaim tanpa verifikasi.**"
 
 ### 3.6 Fitur pendukung (25 detik)
 

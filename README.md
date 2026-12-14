@@ -62,7 +62,7 @@ Halaman publik dibungkus `Layout` (navbar + footer + toast). Halaman admin memak
 - **Aksi**: lihat detail, verifikasi, tolak (dengan alasan), hapus, tandai barang dikembalikan (dari status Terverifikasi maupun Dalam Proses Klaim).
 - Saat barang ditandai dikembalikan, seluruh klaim pada laporan otomatis berstatus **Disetujui**.
 - **Laporan selesai tidak dihapus otomatis.** Laporan tetap tersimpan sebagai arsip dengan status *Barang Dikembalikan* (bukti riwayat + statistik). Hapus manual hanya untuk laporan spam/duplikat/tidak valid.
-- **Modal detail** berisi data pelapor, kontak (khusus admin, untuk verifikasi), daftar klaim, dan info penemuan dari pengguna.
+- **Modal detail** berisi data pelapor, kontak (khusus admin, untuk verifikasi), daftar klaim, dan info penemuan dari pengguna. Admin bisa menghubungi pelapor/penemu lewat tombol WhatsApp atau Gmail.
 - **Notifikasi admin terpisah** (lonceng di header dashboard): laporan baru masuk, klaim baru, dan info penemuan. Tidak tercampur dengan notifikasi pengguna.
 - **Mode admin** ditandai jelas: saat login, situs publik menampilkan strip "Mode Admin aktif" dengan tautan ke dashboard.
 - **Chart distribusi kategori**, **antrean verifikasi**, dan **aktivitas terbaru**.
