@@ -10,6 +10,7 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
+  Mail,
   MessageCircle,
   PackageSearch,
   RefreshCcw,
@@ -57,6 +58,21 @@ function buildWhatsAppUrl(phone, text) {
       ? cleaned
       : `62${cleaned}`
   return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`
+}
+
+function buildGmailUrl(email, subject, body) {
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: email,
+    su: subject,
+    body,
+  })
+  return `https://mail.google.com/mail/?${params.toString()}`
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim())
 }
 
 export default function AdminDashboardPage() {
@@ -619,6 +635,20 @@ export default function AdminDashboardPage() {
                   <MessageCircle size={17} /> WA Pelapor
                 </a>
               )}
+              {isValidEmail(detail.contact?.email) && (
+                <a
+                  href={buildGmailUrl(
+                    detail.contact.email,
+                    `Kabar laporan "${detail.name}" (${detail.id}) - Campus Lost & Found USU`,
+                    `Halo ${detail.reporter?.name ?? 'Kak'},\n\nKami dari Admin Campus Lost & Found USU. Ada kabar terkait laporan "${detail.name}" (${detail.id}) yang kamu laporkan.\n\nSilakan balas email ini untuk konfirmasi kecocokan dan proses serah terima barang ya.\n\nTerima kasih.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--outline"
+                >
+                  <Mail size={17} /> Gmail Pelapor
+                </a>
+              )}
               <button type="button" className="btn btn--outline" onClick={() => setDetail(null)}>
                 Tutup
               </button>
@@ -760,6 +790,20 @@ export default function AdminDashboardPage() {
                               className="btn btn--outline btn--sm"
                             >
                               <MessageCircle size={14} /> WA Penemu
+                            </a>
+                          )}
+                          {isValidEmail(item.email) && (
+                            <a
+                              href={buildGmailUrl(
+                                item.email,
+                                `Konfirmasi info penemuan "${detail.name}" (${detail.id}) - Campus Lost & Found USU`,
+                                `Halo ${item.name},\n\nKami dari Admin Campus Lost & Found USU. Terima kasih atas info penemuan terkait "${detail.name}" (${detail.id}).\n\nBoleh kami konfirmasi detail barangnya? Silakan balas email ini ya.\n\nTerima kasih.`,
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn--outline btn--sm"
+                            >
+                              <Mail size={14} /> Gmail Penemu
                             </a>
                           )}
                         </div>
