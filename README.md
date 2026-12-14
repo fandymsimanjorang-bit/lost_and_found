@@ -6,6 +6,7 @@ Platform pelaporan dan pengembalian barang hilang/ditemukan untuk civitas Univer
 Seluruh data masih berupa data dummy dan disimpan di `localStorage` browser. Belum ada backend, database, maupun autentikasi produksi. Tujuannya agar alur dan tampilan aplikasi bisa dipresentasikan lebih dulu sebelum masuk ke tahap API + PostgreSQL.
 
 > Pembagian tugas dan rencana tahap berikutnya ada di [`TASKS.md`](./TASKS.md).
+> Skrip presentasi (Bimo, Natan, Alfandi) ada di [`PRESENTASI.md`](./PRESENTASI.md).
 
 ---
 
@@ -93,7 +94,7 @@ Laporan baru selalu masuk sebagai *Menunggu Verifikasi*. Laporan berstatus Menun
 2. Buka detail → baca deskripsi dan status.
 3. Jika barang ditemukan dan terverifikasi: **Ajukan Klaim**.
    Jika kamu menemukan barang orang lain: **Saya Menemukan Barang Ini** (datanya masuk ke admin).
-4. Kontak hanya terbuka setelah konfirmasi di modal; akses tercatat.
+4. Jika laporan berstatus Dalam Proses Klaim, pantau notifikasi sampai admin menandai barang dikembalikan.
 
 ### Admin
 1. Login di `/admin/login` (demo: `admin@usu.ac.id` / `admin123`).
