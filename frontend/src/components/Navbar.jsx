@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Menu, Moon, Plus, Sun, X, LayoutDashboard } from 'lucide-react'
-import { NavLink, Link, useLocation } from 'react-router-dom'
+import { LogIn, LogOut, Menu, Moon, Plus, Sun, X, LayoutDashboard } from 'lucide-react'
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
@@ -26,8 +26,9 @@ export default function Navbar() {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
   }
 
-  const { isAdmin } = useApp()
+  const { isAdmin, currentUser, logoutUser } = useApp()
   const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     setMobileOpen(false)
@@ -52,6 +53,20 @@ export default function Navbar() {
       return location.pathname === '/barang' && new URLSearchParams(location.search).get('tipe') === link.match
     }
     return undefined
+  }
+
+  const userInitials = currentUser
+    ? currentUser.name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join('')
+    : ''
+
+  const handleLogoutUser = () => {
+    logoutUser()
+    navigate('/')
   }
 
   return (
@@ -93,6 +108,25 @@ export default function Navbar() {
           <Link to="/lapor" className="btn btn--primary btn--sm navbar__cta">
             <Plus size={17} /> Buat Laporan
           </Link>
+          {currentUser ? (
+            <span className="navbar__user" title={currentUser.email}>
+              <span className="avatar avatar--sm">{userInitials}</span>
+              <span className="navbar__user-name">{currentUser.name.split(' ')[0]}</span>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={handleLogoutUser}
+                aria-label="Keluar dari akun pengguna"
+                title="Keluar"
+              >
+                <LogOut size={18} />
+              </button>
+            </span>
+          ) : (
+            <Link to="/login" className="btn btn--outline btn--sm navbar__login">
+              <LogIn size={16} /> Masuk
+            </Link>
+          )}
           <button
             type="button"
             className="icon-btn navbar__toggle"
@@ -122,6 +156,20 @@ export default function Navbar() {
               <Link to="/admin" className="mobile-nav__link">
                 Dashboard Admin
               </Link>
+            )}
+            {currentUser ? (
+              <button type="button" className="mobile-nav__link" onClick={handleLogoutUser}>
+                Keluar ({currentUser.name.split(' ')[0]})
+              </button>
+            ) : (
+              <>
+                <Link to="/login" className="mobile-nav__link">
+                  Masuk
+                </Link>
+                <Link to="/register" className="mobile-nav__link">
+                  Daftar Akun
+                </Link>
+              </>
             )}
           </nav>
           <div className="mobile-nav__actions">

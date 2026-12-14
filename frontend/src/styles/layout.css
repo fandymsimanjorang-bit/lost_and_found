@@ -161,6 +161,31 @@
   margin-left: 2px;
 }
 
+.navbar__login {
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+.navbar__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+  padding: 3px 4px 3px 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.navbar__user-name {
+  max-width: 96px;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .navbar__toggle {
   display: none;
 }
@@ -170,7 +195,7 @@
   top: 100%;
   left: 0;
   right: 0;
-  background: #fff;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow-md);
   padding: 14px 20px 22px;
@@ -243,7 +268,7 @@
   right: 0;
   top: calc(100% + 12px);
   width: 360px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: var(--shadow-lg);
@@ -292,7 +317,7 @@
 }
 
 .notif__item.is-unread {
-  background: #f6fcf8;
+  background: var(--surface-2);
 }
 
 .notif__icon {
@@ -579,7 +604,7 @@
 }
 
 .item-card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
   overflow: hidden;
@@ -816,7 +841,9 @@
     height: 66px;
   }
 
-  .navbar__cta {
+  .navbar__cta,
+  .navbar__login,
+  .navbar__user-name {
     display: none;
   }
 

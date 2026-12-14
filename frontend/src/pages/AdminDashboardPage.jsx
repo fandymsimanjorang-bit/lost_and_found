@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 import Modal from '../components/Modal'
 import EmptyState from '../components/EmptyState'
 import NotificationBell from '../components/NotificationBell'
@@ -258,6 +259,7 @@ export default function AdminDashboardPage() {
             <Link to="/" className="admin-header__link">
               <ExternalLink size={16} /> Lihat situs
             </Link>
+            <ThemeToggle />
             <NotificationBell scope="admin" />
             <div className="admin-user">
               <span className="avatar avatar--sm">AD</span>

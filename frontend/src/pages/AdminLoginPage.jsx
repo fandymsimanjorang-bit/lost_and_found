@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../components/Logo'
+import ThemeToggle from '../components/ThemeToggle'
 import { useApp } from '../context/AppContext'
 import { DEMO_ADMIN } from '../data/mockData'
 
@@ -55,6 +56,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="auth-shell">
+      <ThemeToggle className="auth-theme-toggle" />
       <section className="auth-brand">
         <span className="auth-brand__glow auth-brand__glow--1" aria-hidden="true" />
         <span className="auth-brand__glow auth-brand__glow--2" aria-hidden="true" />

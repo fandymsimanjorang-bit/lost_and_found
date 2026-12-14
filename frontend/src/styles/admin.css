@@ -131,6 +131,19 @@
   color: var(--gold);
 }
 
+.auth-shell {
+  position: relative;
+}
+
+.auth-theme-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 5;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
 .auth-panel {
   display: flex;
   align-items: center;
@@ -142,7 +155,7 @@
   width: 100%;
   max-width: 420px;
   padding: 32px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow: var(--shadow-md);
@@ -179,9 +192,9 @@
 .demo-credentials {
   margin-top: 18px;
   padding: 12px 14px;
-  border: 1px dashed #cbdcd2;
+  border: 1px dashed var(--line);
   border-radius: 12px;
-  background: #fbfdfb;
+  background: var(--surface-2);
 }
 
 .demo-credentials__head {
@@ -227,14 +240,14 @@
 
 .admin-shell {
   min-height: 100vh;
-  background: #f3f7f4;
+  background: var(--bg);
 }
 
 .admin-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.95);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
@@ -351,7 +364,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
@@ -423,7 +436,7 @@
 }
 
 .admin-panel {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
@@ -524,7 +537,7 @@
 
 .admin-search:focus-within {
   border-color: var(--green-500);
-  background: #fff;
+  background: var(--surface);
 }
 
 .admin-tabs {
@@ -590,7 +603,7 @@
 
 .admin-table th {
   padding: 9px 11px;
-  background: #fafcfa;
+  background: var(--surface-2);
   border-bottom: 1px solid var(--line);
   font-size: 9.5px;
   font-weight: 700;
@@ -603,13 +616,13 @@
 
 .admin-table td {
   padding: 9px 11px;
-  border-bottom: 1px solid #eef4f0;
+  border-bottom: 1px solid var(--line);
   font-size: 11.5px;
   vertical-align: middle;
 }
 
 .admin-table tbody tr:hover {
-  background: #fbfdfb;
+  background: var(--surface-2);
 }
 
 .admin-table tbody tr:last-child td {
@@ -1127,7 +1140,7 @@
     padding: 11px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--surface);
   }
 
   .admin-mobile-card__top {

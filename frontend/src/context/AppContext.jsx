@@ -14,6 +14,8 @@ const REPORTS_KEY = 'clf:reports:v1'
 const NOTIFICATIONS_KEY = 'clf:notifications:v1'
 const ADMIN_NOTIFICATIONS_KEY = 'clf:admin-notifications:v1'
 const ADMIN_KEY = 'clf:admin:v1'
+const USERS_KEY = 'clf:users:v1'
+const USER_SESSION_KEY = 'clf:user-session:v1'
 
 function readStorage(key, fallback) {
   try {
@@ -32,6 +34,17 @@ function writeStorage(key, value) {
   } catch {
     // Abaikan bila kuota localStorage penuh (mis. foto demo berukuran besar).
   }
+}
+
+// Hash sederhana khusus prototype agar password tidak tersimpan sebagai teks biasa.
+// Pada backend nanti diganti bcrypt (lihat TASKS.md).
+function hashPassword(password) {
+  let hash = 5381
+  const text = `clf:${password}`
+  for (let i = 0; i < text.length; i += 1) {
+    hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0
+  }
+  return `h${hash.toString(16)}`
 }
 
 function statusNotification(status, report) {
@@ -84,9 +97,18 @@ export function AppProvider({ children }) {
       return false
     }
   })
+  const [users, setUsers] = useState(() => readStorage(USERS_KEY, []))
+  const [currentUserEmail, setCurrentUserEmail] = useState(() => {
+    try {
+      return localStorage.getItem(USER_SESSION_KEY) || null
+    } catch {
+      return null
+    }
+  })
   const [toasts, setToasts] = useState([])
 
   useEffect(() => writeStorage(REPORTS_KEY, reports), [reports])
+  useEffect(() => writeStorage(USERS_KEY, users), [users])
   useEffect(() => writeStorage(NOTIFICATIONS_KEY, notifications), [notifications])
   useEffect(
     () => writeStorage(ADMIN_NOTIFICATIONS_KEY, adminNotifications),
@@ -102,9 +124,14 @@ export function AppProvider({ children }) {
           setIsAdmin(event.newValue === '1')
           return
         }
+        if (event.key === USER_SESSION_KEY) {
+          setCurrentUserEmail(event.newValue || null)
+          return
+        }
         const parsed = JSON.parse(event.newValue)
         if (!Array.isArray(parsed)) return
         if (event.key === REPORTS_KEY) setReports(parsed)
+        if (event.key === USERS_KEY) setUsers(parsed)
         if (event.key === NOTIFICATIONS_KEY) setNotifications(parsed)
         if (event.key === ADMIN_NOTIFICATIONS_KEY) setAdminNotifications(parsed)
       } catch {
@@ -183,6 +210,72 @@ export function AppProvider({ children }) {
       /* noop */
     }
   }, [])
+
+  const currentUser = useMemo(() => {
+    if (!currentUserEmail) return null
+    const found = users.find((user) => user.email === currentUserEmail)
+    if (!found) return null
+    const { passwordHash, ...safeUser } = found
+    return safeUser
+  }, [users, currentUserEmail])
+
+  const startUserSession = useCallback((email) => {
+    setCurrentUserEmail(email)
+    try {
+      localStorage.setItem(USER_SESSION_KEY, email)
+    } catch {
+      /* noop */
+    }
+  }, [])
+
+  const registerUser = useCallback(
+    ({ name, nim, email, phone, password }) => {
+      const normalizedEmail = email.trim().toLowerCase()
+      if (users.some((user) => user.email === normalizedEmail)) {
+        return { ok: false, error: 'Email ini sudah terdaftar. Silakan masuk.' }
+      }
+      const user = {
+        name: name.trim(),
+        nim: nim.trim(),
+        email: normalizedEmail,
+        phone: phone.trim(),
+        passwordHash: hashPassword(password),
+        createdAt: new Date().toISOString(),
+      }
+      setUsers((current) => [...current, user])
+      startUserSession(normalizedEmail)
+      pushToast(`Selamat datang, ${user.name}. Akunmu berhasil dibuat.`, 'success')
+      return { ok: true, user }
+    },
+    [users, startUserSession, pushToast],
+  )
+
+  const loginUser = useCallback(
+    (email, password) => {
+      const normalizedEmail = email.trim().toLowerCase()
+      const found = users.find((user) => user.email === normalizedEmail)
+      if (!found) {
+        return { ok: false, error: 'Email belum terdaftar. Silakan daftar dulu.' }
+      }
+      if (found.passwordHash !== hashPassword(password)) {
+        return { ok: false, error: 'Password salah. Coba lagi ya.' }
+      }
+      startUserSession(normalizedEmail)
+      pushToast(`Selamat datang kembali, ${found.name}.`, 'success')
+      return { ok: true, user: found }
+    },
+    [users, startUserSession, pushToast],
+  )
+
+  const logoutUser = useCallback(() => {
+    setCurrentUserEmail(null)
+    try {
+      localStorage.removeItem(USER_SESSION_KEY)
+    } catch {
+      /* noop */
+    }
+    pushToast('Kamu sudah keluar dari akun pengguna.', 'success')
+  }, [pushToast])
 
   const addReport = useCallback(
     (payload) => {
@@ -372,9 +465,13 @@ export function AppProvider({ children }) {
       adminNotifications,
       unreadAdminCount,
       isAdmin,
+      currentUser,
       toasts,
       login,
       logout,
+      registerUser,
+      loginUser,
+      logoutUser,
       addReport,
       updateStatus,
       deleteReport,
@@ -395,9 +492,13 @@ export function AppProvider({ children }) {
       adminNotifications,
       unreadAdminCount,
       isAdmin,
+      currentUser,
       toasts,
       login,
       logout,
+      registerUser,
+      loginUser,
+      logoutUser,
       addReport,
       updateStatus,
       deleteReport,

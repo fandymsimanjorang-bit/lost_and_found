@@ -260,7 +260,7 @@ textarea {
 }
 
 .btn--outline {
-  background: #fff;
+  background: var(--surface);
   border-color: var(--line);
   color: var(--ink-2);
   box-shadow: var(--shadow-xs);
@@ -514,7 +514,7 @@ textarea {
   padding: 11px 13px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: #fff;
+  background: var(--surface);
   outline: none;
   transition:
     border-color 0.18s ease,
@@ -568,7 +568,7 @@ textarea {
 .has-error .textarea,
 .upload-zone.has-error {
   border-color: #e2a2a2;
-  background: #fffafa;
+  background: var(--red-soft);
 }
 
 .has-error .input:focus,
@@ -772,7 +772,7 @@ textarea {
   max-height: calc(100vh - 40px);
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border-radius: 20px;
   box-shadow: var(--shadow-lg);
   animation: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1);
@@ -853,7 +853,7 @@ textarea {
   gap: 9px;
   padding: 15px 22px;
   border-top: 1px solid var(--line);
-  background: #fbfdfb;
+  background: var(--surface-2);
 }
 
 @keyframes fade-in {
@@ -887,7 +887,7 @@ textarea {
   align-items: center;
   gap: 10px;
   padding: 12px 13px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-left: 4px solid var(--green-500);
   border-radius: 13px;
@@ -958,7 +958,7 @@ textarea {
   text-align: center;
   gap: 8px;
   padding: 56px 24px;
-  background: #fff;
+  background: var(--surface);
   border: 1px dashed #cbdcd2;
   border-radius: 18px;
 }
@@ -1078,7 +1078,7 @@ textarea {
 }
 
 .tabs__btn.is-active {
-  background: #fff;
+  background: var(--surface);
   color: var(--green-800);
   box-shadow: var(--shadow-xs);
 }
@@ -1153,7 +1153,7 @@ textarea {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--amber);
   flex-shrink: 0;
 }
