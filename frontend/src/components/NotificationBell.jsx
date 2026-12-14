@@ -67,7 +67,11 @@ export default function NotificationBell({ scope = 'user' }) {
         aria-expanded={open}
       >
         <Bell size={20} />
-        {unread > 0 && <span className="notif__count">{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && (
+          <span className="notif__count is-unread">
+            {unread > 9 ? '9+' : unread}
+          </span>
+        )}
       </button>
 
       {open && (

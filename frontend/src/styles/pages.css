@@ -3494,3 +3494,166 @@ body.dark-mode .photo-preview__meta > span {
   -webkit-text-fill-color: #f2fbf6 !important;
   caret-color: #f2fbf6 !important;
 }
+
+/* ==========================================================================
+   Perbaikan Mode Gelap: Halaman Detail Barang (/barang/...)
+   ========================================================================== */
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-photo-card,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-card,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-side-card,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .reporter-card {
+  background: #0b2e20 !important;
+  border-color: rgba(216, 239, 227, 0.16) !important;
+  color: #f2fbf6 !important;
+  box-shadow: none !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-photo-card .item-photo.item-photo--upload {
+  background-color: #061e15 !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-card__head h1,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-side-card > h3,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .reporter-card__head strong,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-section h2,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-card__title {
+  color: #f2fbf6 !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .info-list dd,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-section p,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-meta span,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .reporter-card__sub {
+  color: rgba(216, 239, 227, 0.85) !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .info-list dt,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .detail-side-note,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .reporter-card__label {
+  color: rgba(216, 239, 227, 0.68) !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .report-id,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .reporter-card__contact {
+  background: #061e15 !important;
+  border-color: rgba(216, 239, 227, 0.16) !important;
+  color: #e2f5eb !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .reporter-card__contact > span {
+  color: #e2f5eb !important;
+}
+
+/* ==========================================================================
+   Perbaikan Mode Gelap: Modal "Saya menemukan barang ini" & Dialog Umum
+   ========================================================================== */
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal__dialog,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal__panel,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal__content,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal__header,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal__body,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) .modal__footer,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] > div {
+  background-color: #0b2e20 !important;
+  color: #f2fbf6 !important;
+  border-color: rgba(216, 239, 227, 0.16) !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] h1,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] h2,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] h3,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] strong,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] label {
+  color: #f2fbf6 !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] p,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] small,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] span:not(.badge):not(.chip):not(.btn) {
+  color: rgba(216, 239, 227, 0.82);
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] input,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] textarea,
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode) [role="dialog"] select {
+  background-color: #061e15 !important;
+  color: #f2fbf6 !important;
+  border-color: rgba(216, 239, 227, 0.22) !important;
+}
+
+/* ==========================================================================
+   Perbaikan Kontras Popover Notifikasi Pengguna
+   ========================================================================== */
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notif"] [class*="item"],
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notification"] [class*="item"] {
+  background-color: #0b2e20 !important;
+  color: #f2fbf6 !important;
+  border-color: rgba(216, 239, 227, 0.14) !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notif"] [class*="unread"],
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notification"] [class*="unread"] {
+  background-color: #0f3d2b !important;
+  color: #f2fbf6 !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notif"] :is(strong, h1, h2, h3, h4, p, small, span),
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notification"] :is(strong, h1, h2, h3, h4, p, small, span) {
+  color: #f2fbf6 !important;
+}
+
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notif"] :is(p, small, [class*="time"], [class*="desc"], [class*="meta"]),
+:where([data-theme="dark"], .dark, .dark-mode, body.dark, body.dark-mode, html.dark, html.dark-mode)
+  [class*="notification"] :is(p, small, [class*="time"], [class*="desc"], [class*="meta"]) {
+  color: rgba(216, 239, 227, 0.8) !important;
+}
+
+/* ==========================================================================
+   Animasi .notif__count Saat Ada Notif Belum Dibaca
+   ========================================================================== */
+
+@keyframes notif-count-wiggle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  8% {
+    transform: translate3d(0, -2px, 0) rotate(-11deg) scale(1.1);
+  }
+  16% {
+    transform: translate3d(0, 0, 0) rotate(10deg) scale(1.08);
+  }
+  24% {
+    transform: translate3d(0, -1px, 0) rotate(-7deg) scale(1.04);
+  }
+  32% {
+    transform: translate3d(0, 0, 0) rotate(4deg) scale(1);
+  }
+  40%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+.notif__count.is-unread {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center;
+  animation: notif-count-wiggle 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notif__count.is-unread {
+    animation: none !important;
+  }
+}

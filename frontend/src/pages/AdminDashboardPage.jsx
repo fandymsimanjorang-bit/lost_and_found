@@ -728,6 +728,18 @@ export default function AdminDashboardPage() {
                           </div>
                         </div>
                         <p>{item.note}</p>
+                        {item.photo && (
+                          <div style={{ marginTop: '8px' }}>
+                            <ItemPhoto
+                              report={{
+                                id: item.id,
+                                name: `Bukti penemuan - ${item.name}`,
+                                photo: item.photo,
+                              }}
+                              variant="detail-thumb"
+                            />
+                          </div>
+                        )}
                         <small>{formatDateTime(item.createdAt)}</small>
                       </li>
                     ))}

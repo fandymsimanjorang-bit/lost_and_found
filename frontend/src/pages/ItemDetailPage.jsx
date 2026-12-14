@@ -59,6 +59,29 @@ function validateFinder(form) {
   return errors
 }
 
+function compressPhotoToBase64(file, maxWidth = 640, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      const img = new Image()
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(img.width * scale)
+        canvas.height = Math.round(img.height * scale)
+
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/jpeg', quality))
+      }
+      img.onerror = reject
+      img.src = event.target.result
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
 export default function ItemDetailPage() {
   const { id } = useParams()
   const { reports, submitClaim, submitFinderInfo, pushToast } = useApp()
@@ -68,10 +91,14 @@ export default function ItemDetailPage() {
   const [claimForm, setClaimForm] = useState(EMPTY_CLAIM)
   const [claimErrors, setClaimErrors] = useState({})
   const [claimDone, setClaimDone] = useState(false)
+
   const [finderOpen, setFinderOpen] = useState(false)
   const [finderForm, setFinderForm] = useState(EMPTY_FINDER)
   const [finderErrors, setFinderErrors] = useState({})
   const [finderDone, setFinderDone] = useState(false)
+  const [foundPhoto, setFoundPhoto] = useState('')
+  const [foundPhotoName, setFoundPhotoName] = useState('')
+  const [foundPhotoError, setFoundPhotoError] = useState('')
 
   const related = useMemo(() => {
     if (!report) return []
@@ -175,19 +202,53 @@ export default function ItemDetailPage() {
     setFinderErrors((current) => ({ ...current, [name]: undefined }))
   }
 
+  const handleFoundPhotoChange = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    setFoundPhotoError('')
+
+    if (!file.type.startsWith('image/')) {
+      setFoundPhotoError('Pilih file gambar (JPG, PNG, atau WebP).')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setFoundPhotoError('Ukuran foto maksimal 5 MB.')
+      return
+    }
+
+    try {
+      const base64 = await compressPhotoToBase64(file)
+      setFoundPhoto(base64)
+      setFoundPhotoName(file.name)
+    } catch {
+      setFoundPhotoError('Gagal memproses foto. Coba gunakan gambar lain.')
+    }
+  }
+
+  const clearFoundPhoto = () => {
+    setFoundPhoto('')
+    setFoundPhotoName('')
+    setFoundPhotoError('')
+  }
+
   const handleFinderSubmit = (event) => {
     event.preventDefault()
     const errors = validateFinder(finderForm)
     setFinderErrors(errors)
     if (Object.keys(errors).length > 0) return
-    submitFinderInfo(report.id, { ...finderForm })
+    submitFinderInfo(report.id, {
+      ...finderForm,
+      photo: foundPhoto || null,
+    })
     setFinderDone(true)
     setFinderForm(EMPTY_FINDER)
+    clearFoundPhoto()
   }
 
   const closeFinder = () => {
     setFinderOpen(false)
     setFinderDone(false)
+    clearFoundPhoto()
   }
 
   const copyLink = async () => {
@@ -555,6 +616,38 @@ export default function ItemDetailPage() {
               </span>
               {finderErrors.note && <span className="field__error">{finderErrors.note}</span>}
             </label>
+
+            <div className="field">
+              <span className="field__label">Foto bukti penemuan (opsional)</span>
+              <input type="file" accept="image/*" onChange={handleFoundPhotoChange} />
+              <span className="field__hint">
+                Foto hanya membantu admin mencocokkan barang, bukan kepastian mutlak. Hindari memotret data pribadi/sensitif.
+              </span>
+              {foundPhotoError && <span className="field__error">{foundPhotoError}</span>}
+              {foundPhoto && (
+                <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <img
+                    src={foundPhoto}
+                    alt={`Preview ${foundPhotoName || 'bukti penemuan'}`}
+                    style={{
+                      maxWidth: '220px',
+                      maxHeight: '180px',
+                      objectFit: 'contain',
+                      borderRadius: '8px',
+                    }}
+                  />
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn--outline btn--sm"
+                      onClick={clearFoundPhoto}
+                    >
+                      Hapus foto
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <p className="form-note">
               <ShieldCheck size={15} /> Admin akan memverifikasi dulu sebelum menghubungkan
