@@ -49,6 +49,16 @@ const TABS = [
   { key: STATUS.REJECTED, label: 'Ditolak' },
 ]
 
+function buildWhatsAppUrl(phone, text) {
+  const cleaned = String(phone || '').replace(/[^\d]/g, '')
+  const normalized = cleaned.startsWith('0')
+    ? `62${cleaned.slice(1)}`
+    : cleaned.startsWith('62')
+      ? cleaned
+      : `62${cleaned}`
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`
+}
+
 export default function AdminDashboardPage() {
   const {
     reports,
@@ -596,6 +606,19 @@ export default function AdminDashboardPage() {
         footer={
           detail && (
             <>
+              {detail.contact?.phone && (
+                <a
+                  href={buildWhatsAppUrl(
+                    detail.contact.phone,
+                    `Halo ${detail.reporter?.name ?? 'Kak'}, kami dari Admin Campus Lost & Found USU. Ada kabar terkait laporan "${detail.name}" (${detail.id}) yang kamu laporkan. Silakan balas pesan ini untuk konfirmasi kecocokan dan proses serah terima barang ya.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--outline"
+                >
+                  <MessageCircle size={17} /> WA Pelapor
+                </a>
+              )}
               <button type="button" className="btn btn--outline" onClick={() => setDetail(null)}>
                 Tutup
               </button>
@@ -726,6 +749,19 @@ export default function AdminDashboardPage() {
                               {item.nim} · {item.phone}
                             </span>
                           </div>
+                          {item.phone && (
+                            <a
+                              href={buildWhatsAppUrl(
+                                item.phone,
+                                `Halo ${item.name}, kami dari Admin Campus Lost & Found USU. Terima kasih atas info penemuan terkait "${detail.name}" (${detail.id}). Boleh kami konfirmasi detail barangnya?`,
+                              )}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn btn--outline btn--sm"
+                            >
+                              <MessageCircle size={14} /> WA Penemu
+                            </a>
+                          )}
                         </div>
                         <p>{item.note}</p>
                         {item.photo && (
