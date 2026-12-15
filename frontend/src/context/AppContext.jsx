@@ -7,6 +7,7 @@ import {
   mockReports,
 } from '../data/mockData'
 import { nextReportId } from '../utils/helpers'
+import { supabase } from '../lib/supabaseClient'
 
 const AppContext = createContext(null)
 
@@ -33,6 +34,75 @@ function writeStorage(key, value) {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {
     // Abaikan bila kuota localStorage penuh (mis. foto demo berukuran besar).
+  }
+}
+
+function toDbReport(report) {
+  const dateOnly =
+    typeof report.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(report.date)
+      ? report.date.slice(0, 10)
+      : new Date().toISOString().slice(0, 10)
+
+  return {
+    id: report.id,
+    type: report.type,
+    name: report.name,
+    category: report.category,
+    location: report.location,
+    event_date: dateOnly,
+    description: report.description,
+    status: report.status ?? STATUS.PENDING,
+    rejection_reason: report.rejectionReason ?? null,
+    photo: report.photo ?? null,
+    reporter: report.reporter ?? {},
+    contact: report.contact ?? {},
+    reported_at: report.reportedAt ?? new Date().toISOString(),
+  }
+}
+
+function toDbClaim(reportId, claim) {
+  return {
+    id: claim.id,
+    report_id: reportId,
+    name: claim.name,
+    nim: claim.nim ?? null,
+    phone: claim.phone,
+    proof: claim.proof ?? claim.note ?? '-',
+    status: claim.status ?? 'DITINJAU',
+    created_at: claim.createdAt ?? new Date().toISOString(),
+  }
+}
+
+function toDbInquiry(reportId, info) {
+  return {
+    id: info.id,
+    report_id: reportId,
+    name: info.name,
+    nim: info.nim ?? null,
+    phone: info.phone,
+    note: info.note ?? info.proof ?? '-',
+    photo: info.photo ?? null,
+    created_at: info.createdAt ?? new Date().toISOString(),
+  }
+}
+
+function fromDbRow(row, claimsByReport, inquiriesByReport) {
+  return {
+    id: row.id,
+    type: row.type,
+    name: row.name,
+    category: row.category,
+    location: row.location,
+    date: row.event_date,
+    description: row.description,
+    status: row.status,
+    rejectionReason: row.rejection_reason ?? null,
+    photo: row.photo ?? null,
+    reporter: row.reporter ?? {},
+    contact: row.contact ?? {},
+    reportedAt: row.reported_at,
+    claims: claimsByReport.get(row.id) ?? [],
+    inquiries: inquiriesByReport.get(row.id) ?? [],
   }
 }
 
@@ -115,6 +185,80 @@ export function AppProvider({ children }) {
     [adminNotifications],
   )
 
+  // Muat data awal dari Supabase jika tersedia dan tabel tidak kosong.
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+
+    async function loadFromSupabase() {
+      try {
+        const [reportsRes, claimsRes, inquiriesRes] = await Promise.all([
+          supabase.from('reports').select('*').order('reported_at', { ascending: false }),
+          supabase.from('claims').select('*').order('created_at', { ascending: true }),
+          supabase.from('inquiries').select('*').order('created_at', { ascending: true }),
+        ])
+
+        if (!active) return
+
+        if (reportsRes.error) {
+          console.error('Gagal memuat tabel reports:', reportsRes.error)
+          return
+        }
+        if (claimsRes.error) {
+          console.error('Gagal memuat tabel claims:', claimsRes.error)
+        }
+        if (inquiriesRes.error) {
+          console.error('Gagal memuat tabel inquiries:', inquiriesRes.error)
+        }
+
+        if (Array.isArray(reportsRes.data) && reportsRes.data.length > 0) {
+          const claimsByReport = new Map()
+          for (const c of claimsRes.data ?? []) {
+            const list = claimsByReport.get(c.report_id) ?? []
+            list.push({
+              id: c.id,
+              name: c.name,
+              nim: c.nim ?? '',
+              phone: c.phone,
+              proof: c.proof,
+              status: c.status,
+              createdAt: c.created_at,
+            })
+            claimsByReport.set(c.report_id, list)
+          }
+
+          const inquiriesByReport = new Map()
+          for (const i of inquiriesRes.data ?? []) {
+            const list = inquiriesByReport.get(i.report_id) ?? []
+            list.push({
+              id: i.id,
+              name: i.name,
+              nim: i.nim ?? '',
+              phone: i.phone,
+              note: i.note,
+              photo: i.photo ?? null,
+              createdAt: i.created_at,
+            })
+            inquiriesByReport.set(i.report_id, list)
+          }
+
+          const merged = reportsRes.data.map((row) =>
+            fromDbRow(row, claimsByReport, inquiriesByReport),
+          )
+          setReports(merged)
+          writeStorage(REPORTS_KEY, merged)
+        }
+      } catch (err) {
+        console.error('Error koneksi awal ke Supabase:', err)
+      }
+    }
+
+    loadFromSupabase()
+    return () => {
+      active = false
+    }
+  }, [])
+
   // Sinkronisasi antar-tab: laporan yang dikirim di tab lain langsung muncul di dashboard admin.
   useEffect(() => {
     const syncFromStorage = (event) => {
@@ -184,23 +328,20 @@ export function AppProvider({ children }) {
     [],
   )
 
-  const login = useCallback(
-    (email, password) => {
-      const valid =
-        email.trim().toLowerCase() === DEMO_ADMIN.email &&
-        password === DEMO_ADMIN.password
-      if (valid) {
-        setIsAdmin(true)
-        try {
-          localStorage.setItem(ADMIN_KEY, '1')
-        } catch {
-          /* noop */
-        }
+  const login = useCallback((email, password) => {
+    const valid =
+      email.trim().toLowerCase() === DEMO_ADMIN.email &&
+      password === DEMO_ADMIN.password
+    if (valid) {
+      setIsAdmin(true)
+      try {
+        localStorage.setItem(ADMIN_KEY, '1')
+      } catch {
+        /* noop */
       }
-      return valid
-    },
-    [],
-  )
+    }
+    return valid
+  }, [])
 
   const logout = useCallback(() => {
     setIsAdmin(false)
@@ -288,8 +429,22 @@ export function AppProvider({ children }) {
         returnedAt: null,
         rejectionReason: null,
         claims: [],
+        inquiries: [],
       }
-      setReports((current) => [report, ...current])
+      const nextReports = [report, ...reports]
+      setReports(nextReports)
+      writeStorage(REPORTS_KEY, nextReports)
+
+      if (supabase) {
+        supabase
+          .from('reports')
+          .upsert(toDbReport(report))
+          .select()
+          .then(({ error }) => {
+            if (error) console.error('Gagal menyimpan laporan ke Supabase:', error)
+          })
+      }
+
       pushNotification({
         ...statusNotification(STATUS.PENDING, report),
         link: `/barang/${report.id}`,
@@ -325,9 +480,24 @@ export function AppProvider({ children }) {
             ? target.claims.map((claim) => ({ ...claim, status: 'DISETUJUI' }))
             : target.claims,
       }
-      setReports((current) =>
-        current.map((report) => (report.id === id ? updated : report)),
-      )
+      const nextReports = reports.map((report) => (report.id === id ? updated : report))
+      setReports(nextReports)
+      writeStorage(REPORTS_KEY, nextReports)
+
+      if (supabase) {
+        supabase
+          .from('reports')
+          .update({
+            status: updated.status,
+            rejection_reason: updated.rejectionReason ?? null,
+          })
+          .eq('id', id)
+          .select()
+          .then(({ error }) => {
+            if (error) console.error('Gagal memperbarui status laporan di Supabase:', error)
+          })
+      }
+
       pushNotification({
         ...statusNotification(status, updated),
         link: `/barang/${updated.id}`,
@@ -349,32 +519,67 @@ export function AppProvider({ children }) {
 
   const deleteReport = useCallback(
     (id) => {
-      setReports((current) => current.filter((report) => report.id !== id))
+      const nextReports = reports.filter((report) => report.id !== id)
+      setReports(nextReports)
+      writeStorage(REPORTS_KEY, nextReports)
+
+      if (supabase) {
+        supabase
+          .from('reports')
+          .delete()
+          .eq('id', id)
+          .select()
+          .then(({ error }) => {
+            if (error) console.error('Gagal menghapus laporan di Supabase:', error)
+          })
+      }
+
       pushToast('Laporan berhasil dihapus.', 'warning')
     },
-    [pushToast],
+    [reports, pushToast],
   )
 
   const submitClaim = useCallback(
     (id, claim) => {
       const target = reports.find((report) => report.id === id)
       if (!target) return null
+      const newClaim = {
+        ...claim,
+        id: `CLM-${Date.now().toString().slice(-4)}`,
+        status: 'MENUNGGU_VERIFIKASI',
+        createdAt: new Date().toISOString(),
+      }
+      const nextStatus = target.status === STATUS.VERIFIED ? STATUS.CLAIMING : target.status
       const updated = {
         ...target,
-        status: target.status === STATUS.VERIFIED ? STATUS.CLAIMING : target.status,
-        claims: [
-          ...(target.claims ?? []),
-          {
-            ...claim,
-            id: `CLM-${Date.now().toString().slice(-4)}`,
-            status: 'MENUNGGU_VERIFIKASI',
-            createdAt: new Date().toISOString(),
-          },
-        ],
+        status: nextStatus,
+        claims: [...(target.claims ?? []), newClaim],
       }
-      setReports((current) =>
-        current.map((report) => (report.id === id ? updated : report)),
-      )
+      const nextReports = reports.map((report) => (report.id === id ? updated : report))
+      setReports(nextReports)
+      writeStorage(REPORTS_KEY, nextReports)
+
+      if (supabase) {
+        supabase
+          .from('claims')
+          .insert(toDbClaim(id, newClaim))
+          .select()
+          .then(({ error }) => {
+            if (error) console.error('Gagal menyimpan klaim ke Supabase:', error)
+          })
+
+        if (nextStatus !== target.status) {
+          supabase
+            .from('reports')
+            .update({ status: nextStatus })
+            .eq('id', id)
+            .select()
+            .then(({ error }) => {
+              if (error) console.error('Gagal memperbarui status klaim laporan:', error)
+            })
+        }
+      }
+
       pushNotification({
         title: 'Klaim berhasil diajukan',
         message: `Klaim untuk "${updated.name}" sedang diperiksa admin.`,
@@ -396,20 +601,29 @@ export function AppProvider({ children }) {
     (id, info) => {
       const target = reports.find((report) => report.id === id)
       if (!target) return null
+      const newInquiry = {
+        ...info,
+        id: `FIN-${Date.now().toString().slice(-4)}`,
+        createdAt: new Date().toISOString(),
+      }
       const updated = {
         ...target,
-        inquiries: [
-          ...(target.inquiries ?? []),
-          {
-            ...info,
-            id: `FIN-${Date.now().toString().slice(-4)}`,
-            createdAt: new Date().toISOString(),
-          },
-        ],
+        inquiries: [...(target.inquiries ?? []), newInquiry],
       }
-      setReports((current) =>
-        current.map((report) => (report.id === id ? updated : report)),
-      )
+      const nextReports = reports.map((report) => (report.id === id ? updated : report))
+      setReports(nextReports)
+      writeStorage(REPORTS_KEY, nextReports)
+
+      if (supabase) {
+        supabase
+          .from('inquiries')
+          .insert(toDbInquiry(id, newInquiry))
+          .select()
+          .then(({ error }) => {
+            if (error) console.error('Gagal menyimpan info penemuan ke Supabase:', error)
+          })
+      }
+
       pushNotification({
         title: 'Info penemuan terkirim',
         message: `Admin akan menghubungkanmu dengan pelapor "${updated.name}".`,
