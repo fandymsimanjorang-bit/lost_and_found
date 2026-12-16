@@ -271,4 +271,32 @@ Yang masih bisa ditingkatkan:
 
 ---
 
+## 10. Deploy (Vercel / Netlify)
+
+Repo sudah menyertakan konfigurasi SPA (`frontend/vercel.json` dan `netlify.toml`) supaya rute React Router seperti `/barang/CLF-2026-0001` tetap terbuka saat di-refresh, tidak 404.
+
+Nilai environment yang dibutuhkan sama dengan `frontend/.env`:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY` (anon/publishable key — aman dipakai di frontend)
+
+### Vercel
+
+1. **Add New → Project**, import repo GitHub ini.
+2. **Root Directory**: `frontend` (repo root tidak punya `package.json`).
+3. Framework terdeteksi **Vite**; build `npm run build`, output `dist`.
+4. **Environment Variables**: tambahkan dua variabel di atas.
+5. **Deploy**, lalu tes `/`, `/barang`, `/lapor`, `/admin/login`, dan refresh di halaman detail.
+
+### Netlify
+
+1. **Add new site → Import an existing project**, pilih repo ini.
+2. Biarkan base directory mengikuti `netlify.toml` (sudah diarahkan ke `frontend`).
+3. **Site configuration → Environment variables**: tambahkan dua variabel di atas.
+4. **Deploy**, lalu tes rute yang sama.
+
+Catatan: `.env` tidak ikut ter-commit. Setelah mengubah environment variable di dashboard, lakukan **redeploy** karena Vite menanam nilainya saat build.
+
+---
+
 Dibuat untuk kebutuhan prototipe tugas — Campus Lost and Found USU.
