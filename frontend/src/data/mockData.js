@@ -14,19 +14,26 @@ export const CATEGORIES = [
 ]
 
 export const LOCATIONS = [
-  'Perpustakaan USU',
-  'Fakultas Teknik',
-  'Fasilkom-TI',
   'Fakultas Kedokteran',
-  'Fakultas FISIP',
-  'Kantin Pusat',
-  'Gelanggang Mahasiswa',
-  'Auditorium USU',
-  'Parkiran Kampus',
-  'Halte Bus Kampus',
-  'Asrama Mahasiswa',
-  'Lapangan Rektorat',
+  'Fakultas Kedokteran Gigi',
+  'Fakultas Keperawatan',
+  'Fakultas Farmasi',
+  'Fakultas Kesehatan Masyarakat',
+  'Fakultas Psikologi',
+  'Fakultas Matematika dan Ilmu Pengetahuan Alam (FMIPA)',
+  'Fakultas Teknik',
+  'Fakultas Ilmu Komputer dan Teknologi Informasi',
+  'Fakultas Pertanian',
+  'Fakultas Kehutanan',
+  'Fakultas Hukum',
+  'Fakultas Ekonomi dan Bisnis',
+  'Fakultas Ilmu Sosial dan Ilmu Politik',
+  'Fakultas Ilmu Budaya',
+  'Fakultas Vokasi',
 ]
+
+// Opsi khusus di form: pengguna menuliskan lokasi sendiri.
+export const CUSTOM_LOCATION = 'Lainnya'
 
 export const STATUS = {
   PENDING: 'MENUNGGU_VERIFIKASI',

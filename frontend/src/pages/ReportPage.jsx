@@ -26,7 +26,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom'
 import { StatusBadge } from '../components/Badges'
 import { useApp } from '../context/AppContext'
-import { CATEGORIES, LOCATIONS, STATUS } from '../data/mockData'
+import { CATEGORIES, CUSTOM_LOCATION, LOCATIONS, STATUS } from '../data/mockData'
 import { formatDateLong } from '../utils/helpers'
 
 const ICON_BY_CATEGORY = {
@@ -56,6 +56,7 @@ const EMPTY_FORM = {
   name: '',
   category: '',
   location: '',
+  customLocation: '',
   date: '',
   description: '',
   photo: '',
@@ -71,6 +72,8 @@ function validateForm(form) {
   if (form.name.trim().length < 3) errors.name = 'Nama barang minimal 3 karakter.'
   if (!form.category) errors.category = 'Pilih kategori barang.'
   if (!form.location) errors.location = 'Pilih lokasi kejadian.'
+  else if (form.location === CUSTOM_LOCATION && form.customLocation.trim().length < 3)
+    errors.location = 'Tuliskan lokasi kejadian minimal 3 karakter.'
   if (!form.date) errors.date = 'Tanggal kejadian wajib diisi.'
   else if (form.date > today) errors.date = 'Tanggal tidak boleh melebihi hari ini.'
   if (form.description.trim().length < 20)
@@ -104,6 +107,7 @@ export default function ReportPage() {
       form.name.trim().length >= 3,
       Boolean(form.category),
       Boolean(form.location),
+      form.location !== CUSTOM_LOCATION || form.customLocation.trim().length >= 3,
       Boolean(form.date),
       form.description.trim().length >= 20,
       Boolean(form.photo),
@@ -119,7 +123,13 @@ export default function ReportPage() {
     setErrors((current) => ({ ...current, [key]: undefined }))
   }
 
-  const handleChange = (event) => update(event.target.name, event.target.value)
+  const handleChange = (event) => {
+    const { name, value } = event.target
+    update(name, value)
+    if (name === 'customLocation' && value.trim().length >= 3) {
+      setErrors((current) => ({ ...current, location: undefined }))
+    }
+  }
 
   const handleFile = (file) => {
     if (!file) return
@@ -202,7 +212,8 @@ export default function ReportPage() {
       category: form.category,
       icon: ICON_BY_CATEGORY[form.category] ?? 'default',
       tone: TONE_BY_CATEGORY[form.category] ?? 1,
-      location: form.location,
+      location:
+        form.location === CUSTOM_LOCATION ? form.customLocation.trim() : form.location,
       date: form.date,
       description: form.description.trim(),
       photo: form.photo,
@@ -443,8 +454,24 @@ export default function ReportPage() {
                         {location}
                       </option>
                     ))}
+                    <option value={CUSTOM_LOCATION}>{CUSTOM_LOCATION}</option>
                   </select>
                 </div>
+                {form.location === CUSTOM_LOCATION && (
+                  <div className="input-icon field__custom-location">
+                    <MapPin size={17} />
+                    <input
+                      type="text"
+                      name="customLocation"
+                      className="input"
+                      value={form.customLocation}
+                      onChange={handleChange}
+                      placeholder="Contoh: Kantin Pusat, Parkiran FEB, Masjid USU"
+                      maxLength={80}
+                      aria-label="Tulis lokasi kejadian"
+                    />
+                  </div>
+                )}
                 {errors.location && <span className="field__error">{errors.location}</span>}
               </label>
 

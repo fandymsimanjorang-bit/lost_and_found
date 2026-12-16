@@ -47,6 +47,16 @@ export default function ItemsPage() {
 
   const resetFilters = () => setParams(tipe !== 'semua' ? { tipe } : {}, { replace: true })
 
+  // Gabungkan fakultas dengan lokasi yang sudah dipakai laporan lama,
+  // supaya filter tetap bisa memilih data demo/seed sebelumnya.
+  const locationOptions = useMemo(() => {
+    const options = new Set(LOCATIONS)
+    reports.forEach((report) => {
+      if (report.location) options.add(report.location)
+    })
+    return [...options]
+  }, [reports])
+
   const filtered = useMemo(() => {
     const term = normalize(q)
     let list = reports.filter((report) => isPublicStatus(report.status))
@@ -147,7 +157,7 @@ export default function ItemsPage() {
               <span className="field__label">Lokasi</span>
               <select className="select" value={lokasi} onChange={(event) => updateParam('lokasi', event.target.value)}>
                 <option value="semua">Semua lokasi</option>
-                {LOCATIONS.map((item) => (
+                {locationOptions.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>

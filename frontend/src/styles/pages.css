@@ -3722,3 +3722,8 @@ body.dark-mode .photo-preview__meta > span {
   font-size: 14px;
   font-weight: 600;
 }
+
+.field__custom-location {
+  margin-top: 8px;
+}
+
