@@ -8,6 +8,26 @@ import {
 } from '../data/mockData'
 import { nextReportId } from '../utils/helpers'
 import { supabase } from '../lib/supabaseClient'
+import {
+  clearSessionCache,
+  deleteReportRemote,
+  ensureSession,
+  fetchAdminReports,
+  fetchMyReports,
+  fetchNotifications,
+  fetchProfile,
+  fetchPublicReports,
+  isSupabaseEnabled,
+  markAllNotificationsReadRemote,
+  markNotificationReadRemote,
+  resetDemoRemote,
+  setReportStatusRemote,
+  signInAdmin,
+  signOutAdmin,
+  submitClaimRemote,
+  submitInquiryRemote,
+  submitReportRemote,
+} from '../lib/api'
 
 const AppContext = createContext(null)
 
@@ -17,6 +37,10 @@ const ADMIN_NOTIFICATIONS_KEY = 'clf:admin-notifications:v1'
 const ADMIN_KEY = 'clf:admin:v1'
 const USERS_KEY = 'clf:users:v1'
 const USER_SESSION_KEY = 'clf:user-session:v1'
+const MY_REPORTS_KEY = 'clf:my-reports:v1'
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function readStorage(key, fallback) {
   try {
@@ -37,77 +61,8 @@ function writeStorage(key, value) {
   }
 }
 
-function toDbReport(report) {
-  const dateOnly =
-    typeof report.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(report.date)
-      ? report.date.slice(0, 10)
-      : new Date().toISOString().slice(0, 10)
-
-  return {
-    id: report.id,
-    type: report.type,
-    name: report.name,
-    category: report.category,
-    location: report.location,
-    event_date: dateOnly,
-    description: report.description,
-    status: report.status ?? STATUS.PENDING,
-    rejection_reason: report.rejectionReason ?? null,
-    photo: report.photo ?? null,
-    reporter: report.reporter ?? {},
-    contact: report.contact ?? {},
-    reported_at: report.reportedAt ?? new Date().toISOString(),
-  }
-}
-
-function toDbClaim(reportId, claim) {
-  return {
-    id: claim.id,
-    report_id: reportId,
-    name: claim.name,
-    nim: claim.nim ?? null,
-    phone: claim.phone,
-    proof: claim.proof ?? claim.note ?? '-',
-    status: claim.status ?? 'DITINJAU',
-    created_at: claim.createdAt ?? new Date().toISOString(),
-  }
-}
-
-function toDbInquiry(reportId, info) {
-  return {
-    id: info.id,
-    report_id: reportId,
-    name: info.name,
-    nim: info.nim ?? null,
-    phone: info.phone,
-    note: info.note ?? info.proof ?? '-',
-    photo: info.photo ?? null,
-    created_at: info.createdAt ?? new Date().toISOString(),
-  }
-}
-
-function fromDbRow(row, claimsByReport, inquiriesByReport) {
-  return {
-    id: row.id,
-    type: row.type,
-    name: row.name,
-    category: row.category,
-    location: row.location,
-    date: row.event_date,
-    description: row.description,
-    status: row.status,
-    rejectionReason: row.rejection_reason ?? null,
-    photo: row.photo ?? null,
-    reporter: row.reporter ?? {},
-    contact: row.contact ?? {},
-    reportedAt: row.reported_at,
-    claims: claimsByReport.get(row.id) ?? [],
-    inquiries: inquiriesByReport.get(row.id) ?? [],
-  }
-}
-
 // Hash sederhana khusus prototype agar password tidak tersimpan sebagai teks biasa.
-// Pada backend nanti diganti bcrypt (lihat TASKS.md).
+// Akun pengguna masih lokal; admin memakai Supabase Auth saat env terisi.
 function hashPassword(password) {
   let hash = 5381
   const text = `clf:${password}`
@@ -161,12 +116,14 @@ export function AppProvider({ children }) {
     readStorage(ADMIN_NOTIFICATIONS_KEY, initialAdminNotifications),
   )
   const [isAdmin, setIsAdmin] = useState(() => {
+    if (isSupabaseEnabled) return false
     try {
       return localStorage.getItem(ADMIN_KEY) === '1'
     } catch {
       return false
     }
   })
+  const [authReady, setAuthReady] = useState(!isSupabaseEnabled)
   const [users, setUsers] = useState(() => readStorage(USERS_KEY, []))
   const [currentUserEmail, setCurrentUserEmail] = useState(() => {
     try {
@@ -185,91 +142,142 @@ export function AppProvider({ children }) {
     [adminNotifications],
   )
 
-  // Muat data awal dari Supabase jika tersedia dan tabel tidak kosong.
-  useEffect(() => {
-    if (!supabase) return
-    let active = true
+  // ---------------------------------------------------------------------
+  // Sinkronisasi Supabase: sesi, laporan, dan notifikasi.
+  // ---------------------------------------------------------------------
+  const syncFromSupabase = useCallback(async () => {
+    if (!isSupabaseEnabled) return
 
-    async function loadFromSupabase() {
+    try {
+      await ensureSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+
+      const user = session?.user ?? null
+      const profile =
+        user && !user.is_anonymous ? await fetchProfile(user.id) : null
+      const admin = profile?.role === 'ADMIN'
+
+      setIsAdmin(admin)
+      setAuthReady(true)
+
+      let list = []
       try {
-        const [reportsRes, claimsRes, inquiriesRes] = await Promise.all([
-          supabase.from('reports').select('*').order('reported_at', { ascending: false }),
-          supabase.from('claims').select('*').order('created_at', { ascending: true }),
-          supabase.from('inquiries').select('*').order('created_at', { ascending: true }),
-        ])
-
-        if (!active) return
-
-        if (reportsRes.error) {
-          console.error('Gagal memuat tabel reports:', reportsRes.error)
-          return
-        }
-        if (claimsRes.error) {
-          console.error('Gagal memuat tabel claims:', claimsRes.error)
-        }
-        if (inquiriesRes.error) {
-          console.error('Gagal memuat tabel inquiries:', inquiriesRes.error)
-        }
-
-        if (Array.isArray(reportsRes.data) && reportsRes.data.length > 0) {
-          const claimsByReport = new Map()
-          for (const c of claimsRes.data ?? []) {
-            const list = claimsByReport.get(c.report_id) ?? []
-            list.push({
-              id: c.id,
-              name: c.name,
-              nim: c.nim ?? '',
-              phone: c.phone,
-              proof: c.proof,
-              status: c.status,
-              createdAt: c.created_at,
-            })
-            claimsByReport.set(c.report_id, list)
-          }
-
-          const inquiriesByReport = new Map()
-          for (const i of inquiriesRes.data ?? []) {
-            const list = inquiriesByReport.get(i.report_id) ?? []
-            list.push({
-              id: i.id,
-              name: i.name,
-              nim: i.nim ?? '',
-              phone: i.phone,
-              note: i.note,
-              photo: i.photo ?? null,
-              createdAt: i.created_at,
-            })
-            inquiriesByReport.set(i.report_id, list)
-          }
-
-          const merged = reportsRes.data.map((row) =>
-            fromDbRow(row, claimsByReport, inquiriesByReport),
-          )
-          setReports(merged)
-          writeStorage(REPORTS_KEY, merged)
-        }
-      } catch (err) {
-        console.error('Error koneksi awal ke Supabase:', err)
+        list = admin ? await fetchAdminReports() : await fetchPublicReports()
+      } catch (error) {
+        console.error('Gagal memuat laporan dari Supabase:', error)
       }
-    }
 
-    loadFromSupabase()
-    return () => {
-      active = false
+      if (!admin) {
+        // Gabungkan laporan milik sesi ini (termasuk yang masih pending atau
+        // ditolak) agar pengirim tetap bisa memantau statusnya.
+        let mine = []
+        if (user?.id) {
+          try {
+            mine = await fetchMyReports()
+          } catch (error) {
+            console.error('Gagal memuat laporan pribadi dari Supabase:', error)
+          }
+        }
+
+        const byId = new Map(list.map((item) => [item.id, item]))
+        mine.forEach((item) => byId.set(item.id, item))
+
+        // Sisa laporan yang baru dikirim dari browser ini tetapi belum
+        // tersimpan di server (mis. koneksi terputus) tetap ditampilkan.
+        const localMine = readStorage(MY_REPORTS_KEY, [])
+        const stillLocal = localMine.filter((item) => !byId.has(item.id))
+        if (stillLocal.length !== localMine.length) {
+          writeStorage(MY_REPORTS_KEY, stillLocal)
+        }
+
+        list = [...stillLocal, ...byId.values()].sort(
+          (a, b) => new Date(b.reportedAt ?? 0) - new Date(a.reportedAt ?? 0),
+        )
+      }
+
+      setReports(list)
+      writeStorage(REPORTS_KEY, list)
+
+      try {
+        const items = await fetchNotifications({ admin, userId: user?.id })
+        if (admin) {
+          setAdminNotifications(items)
+          setNotifications([])
+        } else {
+          setNotifications(items)
+        }
+      } catch (error) {
+        console.error('Gagal memuat notifikasi dari Supabase:', error)
+      }
+    } catch (error) {
+      console.error('Sinkronisasi Supabase gagal:', error)
+      setAuthReady(true)
     }
   }, [])
 
-  // Sinkronisasi antar-tab: laporan yang dikirim di tab lain langsung muncul di dashboard admin.
+  useEffect(() => {
+    if (!isSupabaseEnabled) return undefined
+
+    let disposed = false
+    let timer = null
+
+    const run = () => {
+      if (!disposed) syncFromSupabase()
+    }
+    const schedule = () => {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(run, 600)
+    }
+
+    run()
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user?.is_anonymous) return
+      if (event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') return
+      clearSessionCache()
+      schedule()
+    })
+
+    const channel = supabase
+      .channel('clf-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'claims' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'inquiries' }, schedule)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, schedule)
+      .subscribe()
+
+    const interval = setInterval(run, 60000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') run()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+
+    return () => {
+      disposed = true
+      if (timer) clearTimeout(timer)
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+      subscription.unsubscribe()
+      supabase.removeChannel(channel)
+    }
+  }, [syncFromSupabase])
+
+  // Sinkronisasi antar-tab untuk mode demo lokal.
   useEffect(() => {
     const syncFromStorage = (event) => {
       if (!event.newValue) return
       try {
-        if (event.key === ADMIN_KEY) {
-          setIsAdmin(event.newValue === '1')
-          return
-        }
         if (event.key === USER_SESSION_KEY) {
           setCurrentUserEmail(event.newValue || null)
+          return
+        }
+        if (isSupabaseEnabled) return
+        if (event.key === ADMIN_KEY) {
+          setIsAdmin(event.newValue === '1')
           return
         }
         const parsed = JSON.parse(event.newValue)
@@ -328,29 +336,46 @@ export function AppProvider({ children }) {
     [],
   )
 
-  const login = useCallback((email, password) => {
-    const valid =
-      email.trim().toLowerCase() === DEMO_ADMIN.email &&
-      password === DEMO_ADMIN.password
-    if (valid) {
-      setIsAdmin(true)
-      try {
-        localStorage.setItem(ADMIN_KEY, '1')
-      } catch {
-        /* noop */
+  const login = useCallback(
+    async (email, password) => {
+      if (isSupabaseEnabled) {
+        const result = await signInAdmin(email, password)
+        if (!result.ok) return result
+        await syncFromSupabase()
+        return { ok: true }
       }
-    }
-    return valid
-  }, [])
 
-  const logout = useCallback(() => {
+      const valid =
+        email.trim().toLowerCase() === DEMO_ADMIN.email &&
+        password === DEMO_ADMIN.password
+      if (valid) {
+        setIsAdmin(true)
+        try {
+          localStorage.setItem(ADMIN_KEY, '1')
+        } catch {
+          /* noop */
+        }
+      }
+      return valid
+        ? { ok: true }
+        : { ok: false, error: 'Email atau password admin salah. Gunakan kredensial demo di bawah.' }
+    },
+    [syncFromSupabase],
+  )
+
+  const logout = useCallback(async () => {
     setIsAdmin(false)
+    if (isSupabaseEnabled) {
+      await signOutAdmin()
+      await syncFromSupabase()
+      return
+    }
     try {
       localStorage.removeItem(ADMIN_KEY)
     } catch {
       /* noop */
     }
-  }, [])
+  }, [syncFromSupabase])
 
   const currentUser = useMemo(() => {
     if (!currentUserEmail) return null
@@ -419,7 +444,7 @@ export function AppProvider({ children }) {
   }, [pushToast])
 
   const addReport = useCallback(
-    (payload) => {
+    async (payload) => {
       const report = {
         ...payload,
         id: nextReportId(reports),
@@ -434,30 +459,56 @@ export function AppProvider({ children }) {
       const nextReports = [report, ...reports]
       setReports(nextReports)
       writeStorage(REPORTS_KEY, nextReports)
+      writeStorage(MY_REPORTS_KEY, [report, ...readStorage(MY_REPORTS_KEY, [])])
 
-      if (supabase) {
-        supabase
-          .from('reports')
-          .upsert(toDbReport(report))
-          .select()
-          .then(({ error }) => {
-            if (error) console.error('Gagal menyimpan laporan ke Supabase:', error)
-          })
+      let finalReport = report
+
+      if (isSupabaseEnabled) {
+        try {
+          const saved = await submitReportRemote(report)
+          // Server bisa mengganti ID bila bentrok dengan laporan pending lain
+          // yang tidak tampil di view publik. Pakai ID final dari server.
+          if (saved?.id && saved.id !== report.id) {
+            finalReport = {
+              ...report,
+              id: saved.id,
+              reportedAt: saved.reported_at ?? report.reportedAt,
+            }
+            const replaceLocal = (list) =>
+              list.map((item) => (item.id === report.id ? finalReport : item))
+            setReports((current) => {
+              const updated = replaceLocal(current)
+              writeStorage(REPORTS_KEY, updated)
+              return updated
+            })
+            writeStorage(MY_REPORTS_KEY, replaceLocal(readStorage(MY_REPORTS_KEY, [])))
+          }
+          await syncFromSupabase()
+        } catch (error) {
+          console.error('Gagal menyimpan laporan ke Supabase:', error)
+          pushToast('Laporan tersimpan lokal, tetapi gagal sinkron ke server.', 'warning')
+        }
       }
 
       pushNotification({
-        ...statusNotification(STATUS.PENDING, report),
-        link: `/barang/${report.id}`,
+        ...statusNotification(STATUS.PENDING, finalReport),
+        link: `/barang/${finalReport.id}`,
       })
       pushAdminNotification({
         title: 'Laporan baru menunggu verifikasi',
-        message: `${report.name} · ${report.reporter?.name ?? 'Pengguna'} baru saja dikirim.`,
+        message: `${finalReport.name} · ${finalReport.reporter?.name ?? 'Pengguna'} baru saja dikirim.`,
         tone: 'warning',
       })
       pushToast('Laporan berhasil dikirim. Menunggu verifikasi admin.', 'success')
-      return report
+      return finalReport
     },
-    [reports, pushNotification, pushAdminNotification, pushToast],
+    [
+      reports,
+      pushNotification,
+      pushAdminNotification,
+      pushToast,
+      syncFromSupabase,
+    ],
   )
 
   const updateStatus = useCallback(
@@ -484,17 +535,13 @@ export function AppProvider({ children }) {
       setReports(nextReports)
       writeStorage(REPORTS_KEY, nextReports)
 
-      if (supabase) {
-        supabase
-          .from('reports')
-          .update({
-            status: updated.status,
-            rejection_reason: updated.rejectionReason ?? null,
-          })
-          .eq('id', id)
-          .select()
-          .then(({ error }) => {
-            if (error) console.error('Gagal memperbarui status laporan di Supabase:', error)
+      if (isSupabaseEnabled) {
+        setReportStatusRemote(id, status, options.reason)
+          .then(() => syncFromSupabase())
+          .catch((error) => {
+            console.error('Gagal memperbarui status laporan:', error)
+            pushToast(error.message || 'Gagal memperbarui status di server.', 'warning')
+            syncFromSupabase()
           })
       }
 
@@ -514,7 +561,7 @@ export function AppProvider({ children }) {
       )
       return updated
     },
-    [reports, pushNotification, pushToast],
+    [reports, pushNotification, pushToast, syncFromSupabase],
   )
 
   const deleteReport = useCallback(
@@ -523,20 +570,19 @@ export function AppProvider({ children }) {
       setReports(nextReports)
       writeStorage(REPORTS_KEY, nextReports)
 
-      if (supabase) {
-        supabase
-          .from('reports')
-          .delete()
-          .eq('id', id)
-          .select()
-          .then(({ error }) => {
-            if (error) console.error('Gagal menghapus laporan di Supabase:', error)
+      if (isSupabaseEnabled) {
+        deleteReportRemote(id)
+          .then(() => syncFromSupabase())
+          .catch((error) => {
+            console.error('Gagal menghapus laporan:', error)
+            pushToast(error.message || 'Gagal menghapus laporan di server.', 'warning')
+            syncFromSupabase()
           })
       }
 
       pushToast('Laporan berhasil dihapus.', 'warning')
     },
-    [reports, pushToast],
+    [reports, pushToast, syncFromSupabase],
   )
 
   const submitClaim = useCallback(
@@ -559,25 +605,14 @@ export function AppProvider({ children }) {
       setReports(nextReports)
       writeStorage(REPORTS_KEY, nextReports)
 
-      if (supabase) {
-        supabase
-          .from('claims')
-          .insert(toDbClaim(id, newClaim))
-          .select()
-          .then(({ error }) => {
-            if (error) console.error('Gagal menyimpan klaim ke Supabase:', error)
+      if (isSupabaseEnabled) {
+        submitClaimRemote(id, claim)
+          .then(() => syncFromSupabase())
+          .catch((error) => {
+            console.error('Gagal menyimpan klaim:', error)
+            pushToast(error.message || 'Gagal mengirim klaim ke server.', 'warning')
+            syncFromSupabase()
           })
-
-        if (nextStatus !== target.status) {
-          supabase
-            .from('reports')
-            .update({ status: nextStatus })
-            .eq('id', id)
-            .select()
-            .then(({ error }) => {
-              if (error) console.error('Gagal memperbarui status klaim laporan:', error)
-            })
-        }
       }
 
       pushNotification({
@@ -594,7 +629,7 @@ export function AppProvider({ children }) {
       pushToast('Klaim berhasil diajukan. Admin akan menghubungi kamu.', 'success')
       return updated
     },
-    [reports, pushNotification, pushAdminNotification, pushToast],
+    [reports, pushNotification, pushAdminNotification, pushToast, syncFromSupabase],
   )
 
   const submitFinderInfo = useCallback(
@@ -614,13 +649,13 @@ export function AppProvider({ children }) {
       setReports(nextReports)
       writeStorage(REPORTS_KEY, nextReports)
 
-      if (supabase) {
-        supabase
-          .from('inquiries')
-          .insert(toDbInquiry(id, newInquiry))
-          .select()
-          .then(({ error }) => {
-            if (error) console.error('Gagal menyimpan info penemuan ke Supabase:', error)
+      if (isSupabaseEnabled) {
+        submitInquiryRemote(id, info)
+          .then(() => syncFromSupabase())
+          .catch((error) => {
+            console.error('Gagal menyimpan info penemuan:', error)
+            pushToast(error.message || 'Gagal mengirim info penemuan ke server.', 'warning')
+            syncFromSupabase()
           })
       }
 
@@ -638,35 +673,66 @@ export function AppProvider({ children }) {
       pushToast('Info penemuan terkirim. Admin akan menghubungkanmu dengan pemilik.', 'success')
       return updated
     },
-    [reports, pushNotification, pushAdminNotification, pushToast],
+    [reports, pushNotification, pushAdminNotification, pushToast, syncFromSupabase],
   )
 
   const markAllRead = useCallback(() => {
     setNotifications((current) => current.map((item) => ({ ...item, read: true })))
+    if (isSupabaseEnabled) {
+      markAllNotificationsReadRemote('USER').catch((error) =>
+        console.error('Gagal menandai notifikasi dibaca:', error),
+      )
+    }
   }, [])
 
   const markRead = useCallback((id) => {
     setNotifications((current) =>
       current.map((item) => (item.id === id ? { ...item, read: true } : item)),
     )
+    if (isSupabaseEnabled && UUID_PATTERN.test(String(id))) {
+      markNotificationReadRemote(id).catch((error) =>
+        console.error('Gagal menandai notifikasi dibaca:', error),
+      )
+    }
   }, [])
 
   const markAllAdminRead = useCallback(() => {
     setAdminNotifications((current) => current.map((item) => ({ ...item, read: true })))
+    if (isSupabaseEnabled) {
+      markAllNotificationsReadRemote('ADMIN').catch((error) =>
+        console.error('Gagal menandai notifikasi admin dibaca:', error),
+      )
+    }
   }, [])
 
   const markAdminRead = useCallback((id) => {
     setAdminNotifications((current) =>
       current.map((item) => (item.id === id ? { ...item, read: true } : item)),
     )
+    if (isSupabaseEnabled && UUID_PATTERN.test(String(id))) {
+      markNotificationReadRemote(id).catch((error) =>
+        console.error('Gagal menandai notifikasi admin dibaca:', error),
+      )
+    }
   }, [])
 
   const resetDemo = useCallback(() => {
     setReports(mockReports)
     setNotifications(initialNotifications)
     setAdminNotifications(initialAdminNotifications)
+    writeStorage(MY_REPORTS_KEY, [])
+
+    if (isSupabaseEnabled) {
+      resetDemoRemote(mockReports)
+        .then(() => syncFromSupabase())
+        .catch((error) => {
+          console.error('Gagal reset data demo di Supabase:', error)
+          pushToast('Reset lokal berhasil, tetapi gagal sinkron ke server.', 'warning')
+        })
+    }
+
     pushToast('Data demo berhasil dikembalikan ke kondisi awal.', 'success')
-  }, [pushToast])
+  }, [pushToast, syncFromSupabase])
 
   const unreadCount = notifications.filter((item) => !item.read).length
   const unreadAdminCount = adminNotifications.filter((item) => !item.read).length
@@ -679,6 +745,7 @@ export function AppProvider({ children }) {
       adminNotifications,
       unreadAdminCount,
       isAdmin,
+      authReady,
       currentUser,
       toasts,
       login,
@@ -706,6 +773,7 @@ export function AppProvider({ children }) {
       adminNotifications,
       unreadAdminCount,
       isAdmin,
+      authReady,
       currentUser,
       toasts,
       login,

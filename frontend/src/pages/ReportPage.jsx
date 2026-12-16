@@ -184,7 +184,7 @@ export default function ReportPage() {
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     const nextErrors = validateForm(form)
     setErrors(nextErrors)
@@ -195,31 +195,35 @@ export default function ReportPage() {
     }
 
     setSubmitting(true)
-    window.setTimeout(() => {
-      const report = addReport({
-        name: form.name.trim(),
-        type: form.type,
-        category: form.category,
-        icon: ICON_BY_CATEGORY[form.category] ?? 'default',
-        tone: TONE_BY_CATEGORY[form.category] ?? 1,
-        location: form.location,
-        date: form.date,
-        description: form.description.trim(),
-        photo: form.photo,
-        reporter: {
-          name: form.contactName.trim(),
-          nim: form.nim.trim() || '—',
-          faculty: 'Civitas USU',
-        },
-        contact: {
-          phone: form.phone.trim(),
-          email: form.email.trim() || '—',
-        },
-      })
-      setCreated(report)
-      setSubmitting(false)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }, 650)
+    const startedAt = Date.now()
+    const report = await addReport({
+      name: form.name.trim(),
+      type: form.type,
+      category: form.category,
+      icon: ICON_BY_CATEGORY[form.category] ?? 'default',
+      tone: TONE_BY_CATEGORY[form.category] ?? 1,
+      location: form.location,
+      date: form.date,
+      description: form.description.trim(),
+      photo: form.photo,
+      reporter: {
+        name: form.contactName.trim(),
+        nim: form.nim.trim() || '—',
+        faculty: 'Civitas USU',
+      },
+      contact: {
+        phone: form.phone.trim(),
+        email: form.email.trim() || '—',
+      },
+    })
+    // Beri jeda singkat agar indikator "mengirim" tidak berkedip.
+    const remaining = 650 - (Date.now() - startedAt)
+    if (remaining > 0) {
+      await new Promise((resolve) => window.setTimeout(resolve, remaining))
+    }
+    setCreated(report)
+    setSubmitting(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const startNew = () => {

@@ -16,6 +16,7 @@ import Logo from '../components/Logo'
 import ThemeToggle from '../components/ThemeToggle'
 import { useApp } from '../context/AppContext'
 import { DEMO_ADMIN } from '../data/mockData'
+import { isSupabaseEnabled } from '../lib/api'
 
 export default function AdminLoginPage() {
   const { login, isAdmin } = useApp()
@@ -33,19 +34,17 @@ export default function AdminLoginPage() {
     if (isAdmin) navigate('/admin', { replace: true })
   }, [isAdmin, navigate])
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
     setLoading(true)
-    window.setTimeout(() => {
-      const valid = login(email, password)
-      setLoading(false)
-      if (!valid) {
-        setError('Email atau password admin salah. Gunakan kredensial demo di bawah.')
-        return
-      }
-      navigate(redirectTo, { replace: true })
-    }, 550)
+    const result = await login(email, password)
+    setLoading(false)
+    if (!result?.ok) {
+      setError(result?.error || 'Email atau password admin salah.')
+      return
+    }
+    navigate(redirectTo, { replace: true })
   }
 
   const fillDemo = () => {
@@ -112,8 +111,9 @@ export default function AdminLoginPage() {
           </span>
           <h2>Masuk sebagai Admin</h2>
           <p className="auth-card__sub">
-            Halaman ini khusus pengelola Lost &amp; Found. Autentikasi nyata akan
-            diimplementasikan pada tahap backend.
+            {isSupabaseEnabled
+              ? 'Masuk dengan akun admin Supabase. Pastikan akunmu sudah diberi role ADMIN di tabel profiles.'
+              : 'Halaman ini khusus pengelola Lost & Found. Mode demo memakai kredensial lokal.'}
           </p>
 
           <form className="form-stack" onSubmit={handleSubmit} noValidate>
@@ -176,22 +176,36 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          <div className="demo-credentials">
-            <div className="demo-credentials__head">
-              <span>
-                <KeyRound size={15} /> Kredensial demo
-              </span>
-              <button type="button" className="text-btn" onClick={fillDemo}>
-                Isi otomatis
-              </button>
+          {isSupabaseEnabled ? (
+            <div className="demo-credentials">
+              <div className="demo-credentials__head">
+                <span>
+                  <KeyRound size={15} /> Supabase Auth
+                </span>
+              </div>
+              <code>1. Authentication → Users → Add user</code>
+              <code>2. Set role = &apos;ADMIN&apos; di tabel profiles</code>
             </div>
-            <code>Email: {DEMO_ADMIN.email}</code>
-            <code>Password: {DEMO_ADMIN.password}</code>
-          </div>
+          ) : (
+            <div className="demo-credentials">
+              <div className="demo-credentials__head">
+                <span>
+                  <KeyRound size={15} /> Kredensial demo
+                </span>
+                <button type="button" className="text-btn" onClick={fillDemo}>
+                  Isi otomatis
+                </button>
+              </div>
+              <code>Email: {DEMO_ADMIN.email}</code>
+              <code>Password: {DEMO_ADMIN.password}</code>
+            </div>
+          )}
 
           <p className="auth-card__foot">
-            <LockKeyhole size={13} /> Prototype tidak menyimpan password dalam bentuk
-            teks biasa. Pada backend, password akan di-hash dengan bcrypt.
+            <LockKeyhole size={13} />{' '}
+            {isSupabaseEnabled
+              ? 'Password admin dikelola Supabase Auth dan di-hash otomatis di server.'
+              : 'Prototype tidak menyimpan password dalam bentuk teks biasa. Pada backend, password akan di-hash dengan bcrypt.'}
           </p>
         </div>
       </section>
