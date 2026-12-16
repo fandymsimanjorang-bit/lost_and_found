@@ -20,7 +20,7 @@ export const LOCATIONS = [
   'Fakultas Farmasi',
   'Fakultas Kesehatan Masyarakat',
   'Fakultas Psikologi',
-  'Fakultas Matematika dan Ilmu Pengetahuan Alam (FMIPA)',
+  'Fakultas Matematika dan Ilmu Pengetahuan Alam',
   'Fakultas Teknik',
   'Fakultas Ilmu Komputer dan Teknologi Informasi',
   'Fakultas Pertanian',
